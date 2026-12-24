@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>読書の単語ノート</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="単語ノート">
+<meta name="theme-color" content="#f7f8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141a1b" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,500&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: a narrow reading column like a pocket notebook; the home screen is one big search box, each entry is a slip with the phrase "highlighted" as in a book. */
+:root{
+  --paper:#f7f8f5; --sheet:#ffffff; --ink:#1d2a2c; --muted:#5d6b6c; --rule:#dfe4e1;
+  --accent:#1f6b74; --accent-ink:#ffffff; --marker:#f3e27a; --marker-soft:#f8efb4; --done:#3f7f52; --danger:#b23a3a;
+  --f-en:"Newsreader", Georgia, "Times New Roman", serif;
+  --f-ja:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#141a1b; --sheet:#1c2426; --ink:#e6ecea; --muted:#9aa8a8; --rule:#2d3739;
+  --accent:#6cc0c9; --accent-ink:#0f1a1b; --marker:#7a6a1c; --marker-soft:#3c3618; --done:#7cc192; --danger:#e07a7a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141a1b; --sheet:#1c2426; --ink:#e6ecea; --muted:#9aa8a8; --rule:#2d3739;
+  --accent:#6cc0c9; --accent-ink:#0f1a1b; --marker:#7a6a1c; --marker-soft:#3c3618; --done:#7cc192; --danger:#e07a7a; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;-webkit-text-size-adjust:100%;background:var(--paper);color:var(--ink);font-family:var(--f-ja);font-size:15px;line-height:1.65}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:2px}
+h1{font-family:var(--f-ja);font-weight:700;font-size:1.35rem;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:.85rem;margin:0}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink);font-weight:500}
+
+nav{display:flex;border-bottom:1px solid var(--rule);gap:4px}
+nav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:10px 4px;font:inherit;font-weight:500;color:var(--muted);cursor:pointer}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.notice{font-size:.85rem;color:var(--muted);background:var(--sheet);border:1px dashed var(--rule);border-radius:8px;padding:10px 12px}
+
+/* form */
+form{display:grid;gap:14px}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font-size:.8rem;font-weight:500;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.row{grid-template-columns:1fr}}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:9px 11px;width:100%}
+textarea{resize:vertical;min-height:64px}
+textarea.grow{min-height:44px;overflow:hidden}
+#f-text{font-family:var(--f-en);font-size:1.25rem}
+#f-example{font-family:var(--f-en);font-style:italic;font-size:1.02rem}
+.kinds{display:flex;gap:8px;flex-wrap:wrap}
+.kinds input{position:absolute;opacity:0;pointer-events:none}
+.kinds label{border:1px solid var(--rule);background:var(--sheet);padding:6px 14px;border-radius:999px;font-size:.88rem;cursor:pointer;color:var(--ink)}
+.kinds input:checked+label{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.kinds input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-weight:500;border-radius:6px;padding:10px 18px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btn:disabled{opacity:.5;cursor:default}
+.toast{font-size:.85rem;color:var(--done)}
+
+.lookup{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.lookup .mini{border-color:var(--accent);color:var(--accent);padding:5px 14px}
+.lookup .mini:disabled{opacity:.5;cursor:default}
+.hint{font-size:.8rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+
+/* home: look up */
+.search{grid-template-columns:1fr auto;gap:8px}
+@media (max-width:420px){.search{grid-template-columns:1fr}}
+#l-text{font-family:var(--f-en);font-size:1.5rem;padding:12px 14px;min-width:0}
+#l-example{font-family:var(--f-en);font-style:italic;font-size:1.02rem}
+details.ctx{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:0 12px 1px}
+details.ctx summary{cursor:pointer;padding:9px 0;font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+details.ctx[open] summary{margin-bottom:6px}
+details.ctx .field,details.ctx .row{margin-bottom:12px}
+.pron{font-family:var(--f-mono);font-size:.9rem;color:var(--muted);overflow-wrap:anywhere;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.result{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:18px 16px;display:grid;gap:8px;min-width:0}
+.result .expr{font-size:1.7rem}
+.state{font-size:.82rem;color:var(--done)}
+.recent h2{font-size:.8rem;font-weight:500;color:var(--muted);margin:6px 0 4px}
+.rec{display:flex;gap:4px 12px;align-items:baseline;border-top:1px solid var(--rule);padding:9px 2px;min-width:0;flex-wrap:wrap}
+.rec:last-child{border-bottom:1px solid var(--rule)}
+.rec .w{font-family:var(--f-en);font-weight:600;font-size:1.08rem;overflow-wrap:anywhere}
+.rec .pron{font-size:.78rem}
+.rec .m{color:var(--muted);font-size:.88rem;min-width:0;overflow-wrap:anywhere;flex-basis:100%}
+
+.dicts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.78rem;color:var(--muted)}
+.dicts a{color:var(--accent);border:1px solid var(--rule);border-radius:5px;padding:2px 10px;text-decoration:none;font-size:.8rem}
+.dicts a:hover{border-color:var(--accent)}
+.dicts a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 辞書の意味を選ぶ */
+details.senses{border-top:1px solid var(--rule)}
+details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(--accent)}
+.sense{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--rule);cursor:pointer;font-size:.92rem;overflow-wrap:anywhere}
+.sense input{width:auto;flex:none;margin:0}
+.sense .chip{flex:none}
+.dialog a{color:var(--accent)}
+
+.ctxedit{border:1px solid var(--rule);border-radius:8px;padding:6px 12px 10px;margin:0;display:grid;gap:8px;min-width:0}
+.ctxedit legend{font-size:.8rem;color:var(--muted);padding:0 4px}
+
+/* confirm dialog */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(10,16,17,.55);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.overlay[hidden]{display:none}
+.dialog{background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:20px 18px;width:100%;max-width:420px;display:grid;gap:8px;max-height:100%;overflow:auto;min-width:0}
+.dialog h2{font-size:1.05rem;margin:0}
+.dialog p{margin:0;overflow-wrap:anywhere}
+.dlg-actions{display:grid;gap:8px;margin-top:8px}
+.dlg-actions .btn{overflow-wrap:anywhere}
+
+/* footer: settings & export */
+.foot{display:grid;justify-items:center;gap:2px;margin-top:20px;font-size:.8rem;color:var(--muted)}
+.foot-links{display:flex;gap:4px 10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.foot .hint{text-align:center}
+.linkbtn{background:none;border:0;padding:4px 2px;font:inherit;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn:hover{color:var(--ink)}
+.field .check{display:flex;gap:8px;align-items:center;font-size:.92rem;font-weight:400;color:var(--ink);cursor:pointer}
+.check input{width:auto;margin:0}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.stars{flex:none;color:var(--accent);font-size:.78rem;letter-spacing:.06em}
+#csv-text{font-family:var(--f-mono);font-size:.75rem;min-height:160px;white-space:pre;overflow:auto}
+
+/* list */
+.tools{display:grid;grid-template-columns:1fr auto auto;gap:8px}
+@media (max-width:480px){.tools{grid-template-columns:1fr 1fr}.tools #q{grid-column:1/-1}}
+.list{display:flex;flex-direction:column}
+.swipe{position:relative;overflow:hidden;border-top:1px solid var(--rule)}
+.swipe:last-child{border-bottom:1px solid var(--rule)}
+.reveal-del{position:absolute;top:0;right:0;bottom:0;width:96px;border:0;background:#b23a3a;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.reveal-del:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+.slip{position:relative;background:var(--paper);padding:0 2px;display:grid;gap:6px;min-width:0;touch-action:pan-y;transition:transform .2s ease}
+.swipe.open .slip{transform:translateX(-96px)}
+@media (prefers-reduced-motion:reduce){.slip{transition:none}}
+.slip-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.expr{font-family:var(--f-en);font-size:1.3rem;font-weight:600;line-height:1.3;background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker) 92%,transparent 92%);padding:0 2px;overflow-wrap:anywhere}
+.slip .expr{background:none;padding:0}
+.slip.learned .expr{color:var(--muted)}
+.chip{font-size:.72rem;padding:1px 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.chip.ok{border-color:var(--done);color:var(--done)}
+.chip.sample{border-style:dashed}
+.slip .slip-head{cursor:pointer;flex-wrap:nowrap;align-items:center;padding:13px 0}
+.slip .slip-head .expr{min-width:0}
+.slip .slip-head::after{content:"";margin-left:auto;flex:none;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px)}
+.slip .slip-head[aria-expanded="true"]::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.slip-body{display:grid;gap:6px;min-width:0;padding-bottom:14px}
+.slip-body[hidden]{display:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+#collapse-all{justify-self:end}
+.meaning{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.exja{margin:0;font-size:.9rem;color:var(--muted);padding-left:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.ex{margin:0;font-family:var(--f-en);font-style:italic;font-size:1.02rem;color:var(--muted);border-left:2px solid var(--rule);padding-left:10px;overflow-wrap:anywhere;white-space:pre-wrap}
+.ctxs{display:grid;gap:6px;border-top:1px solid var(--rule);padding-top:8px;text-align:left}
+.ctxs h3{font-size:.78rem;font-weight:500;color:var(--muted);margin:0}
+.ctxs .c{display:grid;gap:3px}
+.ctxs .c + .c{margin-top:6px}
+.note{margin:0;font-size:.88rem;color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.meta{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.slip-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mini{font:inherit;font-size:.8rem;background:none;border:1px solid var(--rule);color:var(--ink);border-radius:5px;padding:3px 10px;cursor:pointer}
+.mini.warn{color:var(--danger);border-color:var(--danger)}
+.empty{color:var(--muted);text-align:center;padding:28px 8px}
+
+/* review */
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:28px 20px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.card .expr{font-size:1.8rem;background:none;padding:0}
+.card .answer{display:grid;gap:8px;max-width:46ch}
+.card .pron{justify-content:center}
+.progress{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.card,.result{animation:in .25s ease-out}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>読書の単語ノート</h1>
+    <p class="sub">調べた単語を、意味と発音つきで自動で残す</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <nav role="tablist">
+    <button role="tab" id="tab-lookup" aria-selected="true" data-view="lookup">調べる</button>
+    <button role="tab" id="tab-list" aria-selected="false" data-view="list">一覧</button>
+    <button role="tab" id="tab-review" aria-selected="false" data-view="review">復習</button>
+    <button role="tab" id="tab-add" aria-selected="false" data-view="add">手入力</button>
+  </nav>
+
+  <div class="notice" id="status" hidden></div>
+
+  <!-- 調べる（最初の画面） -->
+  <section id="view-lookup">
+    <div style="display:grid;gap:12px">
+      <form id="lform" class="search" autocomplete="off">
+        <input id="l-text" type="text" required placeholder="調べたい単語・イディオム" aria-label="調べたい英語の表現" autocapitalize="none" spellcheck="false">
+        <button class="btn" type="submit" id="l-go">調べて登録</button>
+      </form>
+      <details class="ctx" id="ctx">
+        <summary id="ctx-sum">本・文脈を添える（任意）</summary>
+        <div class="field">
+          <label for="l-example">本の中の文</label>
+          <textarea id="l-example" placeholder="出てきた一文"></textarea>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="l-book">本のタイトル</label>
+            <input id="l-book" list="books" placeholder="読んでいる本">
+          </div>
+          <div class="field">
+            <label for="l-page">ページ</label>
+            <input id="l-page" inputmode="numeric" placeholder="p.">
+          </div>
+        </div>
+      </details>
+      <div class="hint" id="l-msg" aria-live="polite"></div>
+      <div id="l-result"></div>
+      <div class="recent" id="recent"></div>
+    </div>
+  </section>
+
+  <!-- 手入力 -->
+  <section id="view-add" hidden>
+    <form id="form" autocomplete="off">
+      <div class="field">
+        <label for="f-text">英語の表現</label>
+        <input id="f-text" required placeholder="e.g. take something for granted">
+        <div class="lookup" id="lookup-wrap">
+          <button type="button" class="mini" id="lookup">意味と発音を調べる</button>
+          <span class="hint" id="lookup-msg" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="field">
+        <span style="font-size:.8rem;font-weight:500;color:var(--muted)">種類</span>
+        <div class="kinds">
+          <input type="radio" name="kind" id="k-word" value="単語" checked><label for="k-word">単語</label>
+          <input type="radio" name="kind" id="k-idiom" value="イディオム"><label for="k-idiom">イディオム</label>
+          <input type="radio" name="kind" id="k-phrase" value="熟語"><label for="k-phrase">熟語</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-meaning">意味</label>
+        <textarea id="f-meaning" class="grow" rows="2" required placeholder="例：〜を当たり前だと思う"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-pron">発音（任意）</label>
+        <input id="f-pron" placeholder="例：/rɪˈlʌktənt/">
+      </div>
+      <div class="field">
+        <label for="f-example">本の中の文（任意）</label>
+        <textarea id="f-example" class="grow" placeholder="出てきた一文を書き写しておくと思い出しやすい"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-examplejp">和訳（任意）</label>
+        <textarea id="f-examplejp" class="grow" placeholder="その文の日本語訳"></textarea>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="f-book">本のタイトル</label>
+          <input id="f-book" list="books" placeholder="読んでいる本">
+          <datalist id="books"></datalist>
+        </div>
+        <div class="field">
+          <label for="f-page">ページ</label>
+          <input id="f-page" inputmode="numeric" placeholder="p.">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-note">メモ（任意）</label>
+        <textarea id="f-note" class="grow" rows="2" placeholder="似た表現、語源、気づいたことなど"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit" id="save">記録する</button>
+        <span class="toast" id="toast" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- 一覧 -->
+  <section id="view-list" hidden>
+    <div style="display:grid;gap:12px">
+      <div class="tools">
+        <input id="q" type="search" placeholder="表現・意味で検索">
+        <select id="fk" aria-label="種類で絞り込み">
+          <option value="">すべての種類</option><option>単語</option><option>イディオム</option><option>熟語</option>
+        </select>
+        <select id="fs" aria-label="状態で絞り込み">
+          <option value="">すべて</option><option value="todo">まだ覚えていない</option><option value="done">覚えた</option>
+        </select>
+      </div>
+      <select id="fb" aria-label="本で絞り込み"><option value="">すべての本</option></select>
+      <button type="button" class="mini" id="collapse-all" hidden>すべて閉じる</button>
+      <div class="list" id="list"></div>
+    </div>
+  </section>
+
+  <!-- 復習 -->
+  <section id="view-review" hidden>
+    <div style="display:grid;gap:12px">
+      <div class="card" id="card"></div>
+      <div class="progress" id="progress"></div>
+      <div class="actions" style="justify-content:center" id="review-actions"></div>
+    </div>
+  </section>
+
+  <!-- 設定・書き出し（画面の下に小さく添える） -->
+  <footer class="foot">
+    <div class="foot-links">
+      <button type="button" class="linkbtn" id="open-settings">設定</button>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="linkbtn" id="export-csv">記録を書き出す</button>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="linkbtn" id="import-csv">CSVを取り込む</button>
+    </div>
+    <button type="button" class="linkbtn" id="cloud" hidden></button>
+    <p class="hint" id="foot-msg" aria-live="polite"></p>
+  </footer>
+</div>
+
+<div id="dlg" class="overlay" hidden></div>
+
+<script src="dict.js"></script>
+<script src="gemini.js"></script>
+<script src="sync.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  let entries = [];           // {id, text, kind, meaning, pron, example, book, page, note, learned, createdAt, sample}
+  let store = null;           // adapter
+  let canWrite = true;
+  let pendingDelete = null;
+  const expanded = new Set(); // 一覧で説明を開いている記録のid
+  let current = null;         // last lookup result shown on the home screen
+  let view = "lookup";
+  let deck = [], idx = 0, revealed = false;
+  const SETTINGS_DEFAULT = { sort: "new", gapMin: 2, stars: false, star1: 1, star2: 3, star3: 6 };
+  let settings = { ...SETTINGS_DEFAULT };
+  const canSpeak = "speechSynthesis" in window;
+
+  function speak(t){
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = .9; speechSynthesis.speak(u); } catch {}
+  }
+
+  // ---------- storage adapters ----------
+  const LS_KEY = "word-notebook-v1";
+  function localAdapter(){
+    const read = () => {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return [];
+      try { const a = JSON.parse(raw); if (Array.isArray(a)) return a; } catch {}
+      // 読めない形になっていたら、上書きで失わないよう別名で残しておく
+      if (!localStorage.getItem(LS_KEY + "-broken")) localStorage.setItem(LS_KEY + "-broken", raw);
+      return [];
+    };
+    const write = arr => { try { localStorage.setItem(LS_KEY, JSON.stringify(arr)); } catch { throw { code: "quota_exceeded" }; } };
+    const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const DEL = LS_KEY + "-deleted";
+    const readDel = () => { try { return JSON.parse(localStorage.getItem(DEL) || "{}") || {}; } catch { return {}; } };
+    let cb = () => {};
+    const emit = () => cb(read().sort((a,b)=>b.createdAt-a.createdAt));
+    window.addEventListener("storage", ev => { if (ev.key === LS_KEY) emit(); });
+    return {
+      subscribe(fn){ cb = fn; emit(); },
+      async add(d){ const id = newId(); const arr = read(); arr.push({id, updatedAt: Date.now(), ...d}); write(arr); emit(); Cloud.soon(); return {id}; },
+      async addMany(list){ write(read().concat(list.map(d => ({id: newId(), updatedAt: Date.now(), ...d})))); emit(); Cloud.soon(); },
+      async update(id, patch){ write(read().map(e => e.id===id ? {...e, ...patch, updatedAt: Date.now()} : e)); emit(); Cloud.soon(); },
+      async remove(id){
+        try { localStorage.setItem(DEL, JSON.stringify({ ...readDel(), [id]: Date.now() })); } catch {}
+        write(read().filter(e => e.id!==id)); emit(); Cloud.soon();
+      },
+      snapshot(){ return { words: read(), deleted: readDel() }; },
+      replace(d){ write(d.words); localStorage.setItem(DEL, JSON.stringify(d.deleted)); emit(); },
+      subscribeSettings(fn){ let s = {}; try { s = JSON.parse(localStorage.getItem(LS_KEY + "-settings") || "{}"); } catch {} fn(s); },
+      async saveSettings(s){ localStorage.setItem(LS_KEY + "-settings", JSON.stringify(s)); }
+    };
+  }
+
+  // 辞書サイトへのリンク（自動では引かず、確認したいときに開く）
+  function dictLinks(text){
+    const t = String(text || "").trim().replace(/\s+/g, " ");
+    if (!t) return "";
+    const plus = t.split(" ").map(encodeURIComponent).join("+");
+    const q = encodeURIComponent(t);
+    const links = [
+      ["Weblio", "https://ejje.weblio.jp/content/" + plus],
+      ["Oxford", "https://www.oxfordlearnersdictionaries.com/search/english/?q=" + q],
+      ["Cambridge", "https://dictionary.cambridge.org/search/direct/?datasetsearch=english-japanese&q=" + q]
+    ];
+    return `<div class="dicts"><span>辞書で確認</span>` +
+      links.map(([n,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`).join("") + `</div>`;
+  }
+
+  // 入力欄を、書いた量に合わせて縦に広げる（改行もできる）
+  function grow(el){ if (!el.getClientRects().length) return; el.style.height = "auto"; el.style.height = (el.scrollHeight + 2) + "px"; }
+  function growAll(){ document.querySelectorAll("textarea.grow").forEach(grow); }
+  document.addEventListener("input", ev => { if (ev.target.matches && ev.target.matches("textarea.grow")) grow(ev.target); });
+
+  function showStatus(msg){ const el = $("#status"); el.textContent = msg || ""; el.hidden = !msg; }
+
+  // ---------- boot ----------
+  try {
+    store = localAdapter();
+    store.subscribe(list => { entries = list; render(); });
+    store.subscribeSettings(applySettings);
+    Cloud.start(store, cloudState); Cloud.watch();
+  } catch {
+    store = null; render();
+    showStatus("このブラウザでは記録を保存できません。プライベートモードを解除して開き直してください。");
+  }
+  // 端末の空き容量が減ったときなどに、記録が自動で消されにくくする
+  try { navigator.storage?.persist?.(); } catch {}
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  // 辞書は大きいので、画面を出したあとに読み込む
+  const dictReady = new Promise((ok, ng) => {
+    setTimeout(() => {
+      const s = document.createElement("script");
+      s.src = "dict-data.js";
+      s.onload = () => { try { Dict.load(window.DICT_DATA); window.DICT_DATA = null; ok(); } catch (e) { ng(e); } };
+      s.onerror = ng;
+      document.head.append(s);
+    }, 30);
+  });
+  dictReady.catch(() => showStatus("辞書を読み込めませんでした。ページを開き直してください。手入力での記録はできます。"));
+
+  // ---------- tabs ----------
+  document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+  function setView(v){
+    view = v;
+    document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.view===v));
+    ["lookup","add","list","review"].forEach(k => $("#view-"+k).hidden = k!==v);
+    if (v==="review") startReview();
+    render();
+    growAll();
+  }
+
+  // ---------- 意味を調べる ----------
+  // ふだんは中に入っている辞書だけで調べる。Geminiの鍵が設定されていて、
+  // 「本の中の文がある」か「辞書に載っていない」ときだけ、Geminiに聞く。
+  const KINDS = ["単語","イディオム","熟語"];
+  async function resolveWord(text, ctx, book){
+    let dictOk = true;
+    try { await dictReady; } catch { dictOk = false; }
+    const d = dictOk ? Dict.lookup(text) : { status: "none" };
+    let warn = "";
+    if (Gemini.hasKey() && (ctx || d.status === "none")){
+      try { return { status: "ai", r: await askAI(text, ctx, book, false) }; }
+      catch (e) { warn = Gemini.errorText(e?.code) + (d.status === "none" ? "" : "辞書の意味で登録しました。"); }
+    }
+    return { ...d, warn };
+  }
+  async function askAI(text, ctx, book, asIs){
+    const hint = Dict.ready ? Dict.find(text) : null;
+    const r = await Gemini.ask({ text, ctx, book, asIs, hint: hint ? hint.body.slice(0, 1200) : "" });
+    // 1語の発音は、辞書データのほうが安定しているので優先する
+    const e = Dict.ready ? Dict.find(r.lemma) : null;
+    return { ...r, kind: KINDS.includes(r.kind) ? r.kind : "単語", pron: (e && e.pron) || r.pron, src: "ai" };
+  }
+  function errCopy(c){
+    return c === "quota_exceeded" ? "保存できる量の上限に達しました。記録を書き出してから、不要なものを削除してください。" : "登録できませんでした。もう一度お試しください。";
+  }
+
+  $("#lookup").addEventListener("click", async () => {
+    const btn = $("#lookup"), msg = $("#lookup-msg"), text = $("#f-text").value.trim().replace(/\s+/g, " ");
+    if (!text){ msg.textContent = "先に英語の表現を入力してください。"; $("#f-text").focus(); return; }
+    btn.disabled = true; msg.textContent = "調べています…";
+    try {
+      const d = await resolveWord(text, $("#f-example").value.trim(), $("#f-book").value.trim());
+      let r = null, lead = "";
+      if (d.status === "ai"){ r = d.r; if (r.lemma.toLowerCase() !== text.toLowerCase()) lead = "「" + r.lemma + "」の形かもしれません。"; }
+      else if (d.status === "found") r = Dict.toRecord(d.entry);
+      else if (d.cands){ r = Dict.toRecord(Dict.find(d.cands[0].lemma)); lead = "「" + d.cands[0].lemma + "」の意味を入れました。"; }
+      if (!r){ msg.textContent = d.warn || "辞書に載っていませんでした。意味を入力してください。"; return; }
+      $("#f-meaning").value = r.meaning; setTimeout(growAll, 0);
+      if (r.pron) $("#f-pron").value = r.pron;
+      if (r.ctxJa && !$("#f-examplejp").value.trim()) $("#f-examplejp").value = r.ctxJa;
+      const radio = document.querySelector('input[name="kind"][value="' + r.kind + '"]');
+      if (radio) radio.checked = true;
+      if (!$("#f-note").value.trim() && r.note) $("#f-note").value = r.note;
+      msg.textContent = (d.warn ? d.warn.replace("登録しました", "入力しました") : "入力しました。") + lead + "内容を確認してから記録してください。";
+    } finally { btn.disabled = false; }
+  });
+
+  // ---------- 調べる（最初の画面） ----------
+  let lastBook = ""; try { lastBook = localStorage.getItem("word-notebook-lastbook") || ""; } catch {}
+  $("#f-book").value = lastBook; $("#l-book").value = lastBook;
+  function updateSum(){ const b = $("#l-book").value.trim(); $("#ctx-sum").textContent = "本・文脈を添える（任意）" + (b ? "　" + b : ""); }
+  $("#l-book").addEventListener("input", updateSum); updateSum();
+
+  $("#lform").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const msg = $("#l-msg"), btn = $("#l-go");
+    const text = $("#l-text").value.trim().replace(/\s+/g, " ");
+    if (!text) return;
+    if (!store){ msg.textContent = "このブラウザでは記録を保存できません。"; return; }
+    const ctx = $("#l-example").value.trim(), book = $("#l-book").value.trim(), page = $("#l-page").value.trim();
+    let dup = entries.find(e => !e.sample && (e.text || "").toLowerCase() === text.toLowerCase());
+    btn.disabled = true; msg.textContent = "調べています…"; $("#l-result").innerHTML = ""; current = null;
+    try {
+      if (dup){
+        const rl = await recordRelookup(dup);
+        dup = rl.e;
+        let status = "すでに登録済みです（" + rl.label + "）";
+        if (!dup.pron){
+          await dictReady.catch(() => {});
+          const pron = Dict.ready && Dict.find(dup.text)?.pron;
+          if (pron){ await store.update(dup.id, { pron }); dup = { ...dup, pron }; status += "。発音を追加しました"; }
+        }
+        msg.textContent = await showAgain(dup, status, ctx, book, page, null);
+      } else {
+        const res = await resolveWord(text, ctx, book);
+        if (res.status === "none"){ toManual(text, ctx, book, page, res.warn); return; }
+        let r, finalText = text;
+        const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+        const cands = res.status === "ai"
+          ? (same(res.r.lemma, text) ? [] : [{ ...res.r, change: res.r.change === "なし" ? "別の形" : res.r.change }])
+          : (res.cands || []).map(c => ({ ...c, ...Dict.toRecord(Dict.find(c.lemma)), src: "dict" }));
+        if (cands.length){
+          cands.forEach(c => { c.existing = entries.find(x => !x.sample && same(x.text || "", c.lemma)); });
+          msg.textContent = "";
+          const choice = await confirmLemma(text, cands);
+          if (choice === "cancel"){ msg.textContent = "登録をやめました。"; return; }
+          if (choice === "typed"){
+            if (res.status === "ai"){
+              msg.textContent = "入力のまま調べています…";
+              r = await askAI(text, ctx, book, true).catch(e => { msg.textContent = Gemini.errorText(e?.code); return null; });
+              if (!r) return;
+              msg.textContent = "";
+            } else if (res.entry){
+              r = { ...Dict.toRecord(res.entry), src: "dict" };
+            } else if (res.status === "inflected"){
+              const c = cands[0];
+              r = { kind: "単語", meaning: c.lemma + "の" + c.change + "。" + c.meaning, pron: "", note: c.note, src: "dict" };
+            } else { toManual(text, ctx, book, page, ""); return; }
+          } else {
+            r = cands[choice];
+            if (r.existing){
+              const rl = await recordRelookup(r.existing);
+              msg.textContent = await showAgain(rl.e, "「" + r.existing.text + "」はすでに登録済みです（" + rl.label + "）", ctx, book, page, r.src === "ai" ? r : null);
+              $("#l-text").value = ""; return;
+            }
+            finalText = r.lemma;
+          }
+        } else r = res.status === "ai" ? res.r : { ...Dict.toRecord(res.entry), src: "dict" };
+        const d = { text: finalText, kind: r.kind, meaning: r.meaning, pron: r.pron, example: ctx, exampleJa: ctx ? (r.ctxJa || "") : "", book, page, note: r.note, src: r.src, learned: false, createdAt: Date.now() };
+        const ref = await store.add(d);
+        try { localStorage.setItem("word-notebook-lastbook", book); } catch {}
+        $("#f-book").value = book;
+        showResult({ id: ref?.id, ...d }, finalText !== text ? "「" + text + "」を「" + finalText + "」に直して登録しました" : "登録しました", !!ref?.id);
+        msg.textContent = res.warn || "";
+        $("#l-text").value = ""; $("#l-example").value = ""; $("#l-page").value = "";
+      }
+      $("#l-text").focus();
+    } catch (e) {
+      msg.textContent = errCopy(e?.code);
+    } finally { btn.disabled = false; }
+  });
+
+  // 登録済みの語を調べたとき。新しい文が添えてあれば、その文での意味と和訳を記録に足す
+  async function showAgain(e, status, ctx, book, page, ai){
+    const same = s => (s || "").replace(/\s+/g, " ").trim().toLowerCase() === ctx.replace(/\s+/g, " ").trim().toLowerCase();
+    if (!ctx || same(e.example) || (e.contexts || []).some(c => same(c.example))){ showResult(e, status, false); return ""; }
+    let warn = "";
+    if (!ai && Gemini.hasKey()){
+      $("#l-msg").textContent = "この文での意味を調べています…";
+      try { ai = await askAI(e.text, ctx, book, false); } catch (x) { warn = Gemini.errorText(x?.code) + "文だけ追加しました。意味は「編集」で書けます。"; }
+    } else if (!ai) warn = "文を追加しました。この文での意味は「編集」で書けます。";
+    const c = { example: ctx, exampleJa: ai?.ctxJa || "", meaning: ai?.meaning || "", book, page, at: Date.now() };
+    const contexts = [...(entries.find(x => x.id === e.id)?.contexts || e.contexts || []), c];
+    await store.update(e.id, { contexts });
+    try { localStorage.setItem("word-notebook-lastbook", book); } catch {}
+    showResult({ ...e, contexts }, status + "。新しい文を追加しました", false, c.at);
+    $("#l-text").value = ""; $("#l-example").value = ""; $("#l-page").value = "";
+    return warn;
+  }
+  function ctxHTML(e){
+    if (!e.contexts?.length) return "";
+    return `<div class="ctxs"><h3>別の文での意味</h3>` + e.contexts.map(c => `<div class="c">
+      ${c.meaning ? `<p class="meaning">${esc(c.meaning)}</p>` : ""}<p class="ex">${esc(c.example)}</p>${c.exampleJa ? `<p class="exja">${esc(c.exampleJa)}</p>` : ""}
+      ${c.book ? `<div class="meta"><span>${esc(c.book)}${c.page ? ` · p.${esc(c.page)}` : ""}</span></div>` : ""}</div>`).join("") + `</div>`;
+  }
+
+  // 辞書に載っていないときは、入れた内容を持って手入力へ
+  function toManual(text, ctx, book, page, why){
+    $("#l-msg").textContent = "";
+    $("#f-text").value = text; $("#f-example").value = ctx; $("#f-book").value = book; $("#f-page").value = page;
+    if (text.includes(" ")) $("#k-phrase").checked = true;
+    setView("add");
+    $("#lookup-msg").innerHTML = esc(why || "「" + text + "」は、中に入っている辞書に載っていませんでした。") + "辞書サイトで確かめて、意味を入力してください。" + dictLinks(text);
+    $("#f-meaning").focus();
+  }
+
+  // 登録済みの単語をもう一度調べたときの記録
+  // 前回数えた時刻（初回は登録した時刻）から設定の時間（はじめは2分）以内なら、二度押しとみなして数えない
+  async function recordRelookup(e){
+    const now = Date.now();
+    const last = e.lastLookedUpAt || e.createdAt || 0;
+    const patch = {};
+    const gapMin = Math.max(0, Number(settings.gapMin) || 0);
+    const counted = now - last >= gapMin * 60 * 1000;
+    if (counted){ patch.lookupCount = (e.lookupCount || 0) + 1; patch.lastLookedUpAt = now; }
+    if (e.learned) patch.learned = false;
+    if (Object.keys(patch).length){ try { await store.update(e.id, patch); } catch {} }
+    let label = counted ? "再検索 " + patch.lookupCount + "回目" : gapMin + "分以内のため回数は増やしていません";
+    if (e.learned) label += "。「覚えた」から「まだ」に戻しました";
+    return { e: { ...e, ...patch }, label };
+  }
+
+  // 原形・正しいスペルに直すかの確認（ページ内のダイアログ）
+  function confirmLemma(typed, cands){
+    return new Promise(resolve => {
+      const dlg = $("#dlg"), prev = document.activeElement;
+      const onKey = ev => { if (ev.key === "Escape") done("cancel"); };
+      const done = v => {
+        dlg.hidden = true; dlg.innerHTML = ""; dlg.onclick = null;
+        document.removeEventListener("keydown", onKey);
+        try { prev && prev.focus && prev.focus(); } catch {}
+        resolve(v);
+      };
+      dlg.innerHTML = `
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+          <h2 id="dlg-title">直して登録しますか？</h2>
+          <p>「${esc(typed)}」は<b>${esc(cands[0].change)}</b>のようです。</p>
+          ${cands.map(c => `<div><span class="expr">${esc(c.lemma)}</span><p class="meaning">${esc(c.meaning)}</p>${c.existing ? `<p class="note">「${esc(c.lemma)}」はすでに登録されています。</p>` : ""}</div>`).join("")}
+          <div class="dlg-actions">
+            ${cands.map((c, i) => `<button type="button" class="btn" data-v="${i}">${c.existing ? (cands.length > 1 ? "「" + esc(c.lemma) + "」の" : "") + "登録済みの記録を見る" : "「" + esc(c.lemma) + "」で登録"}</button>`).join("")}
+            <button type="button" class="btn ghost" data-v="typed">「${esc(typed)}」のまま登録</button>
+            <button type="button" class="btn ghost" data-v="cancel">やめる</button>
+          </div>
+        </div>`;
+      dlg.hidden = false;
+      dlg.onclick = ev => { const b = ev.target.closest("button[data-v]"); if (b) done(b.dataset.v); else if (ev.target === dlg) done("cancel"); };
+      document.addEventListener("keydown", onKey);
+      dlg.querySelector('[data-v="0"]').focus();
+    });
+  }
+
+  // 記録の編集（ページ内のダイアログ）
+  function openEdit(e){
+    if (!canWrite) return;
+    const dlg = $("#dlg"), prev = document.activeElement;
+    const onKey = ev => { if (ev.key === "Escape") close(); };
+    const close = () => {
+      dlg.hidden = true; dlg.innerHTML = ""; dlg.onclick = null;
+      document.removeEventListener("keydown", onKey);
+      try { prev && prev.focus && prev.focus(); } catch {}
+    };
+    dlg.innerHTML = `
+      <form class="dialog" id="eform" role="dialog" aria-modal="true" aria-labelledby="dlg-title" autocomplete="off">
+        <h2 id="dlg-title">記録を編集</h2>
+        <div class="field"><label for="e-text">英語の表現</label><input id="e-text" required value="${esc(e.text)}"></div>
+        <div class="field"><label for="e-kind">種類</label><select id="e-kind">${KINDS.map(k => `<option${k===e.kind ? " selected" : ""}>${k}</option>`).join("")}</select></div>
+        <div class="field"><label for="e-meaning">意味</label><textarea id="e-meaning" class="grow" rows="2" required>${esc(e.meaning)}</textarea></div>
+        <div class="field"><label for="e-pron">発音</label><input id="e-pron" value="${esc(e.pron || "")}" placeholder="例：/rɪˈlʌktənt/"></div>
+        <div class="field"><label for="e-example">本の中の文</label><textarea id="e-example" class="grow">${esc(e.example || "")}</textarea></div>
+        <div class="field"><label for="e-examplejp">和訳</label><textarea id="e-examplejp" class="grow">${esc(e.exampleJa || "")}</textarea></div>
+        <div class="row">
+          <div class="field"><label for="e-book">本のタイトル</label><input id="e-book" value="${esc(e.book || "")}"></div>
+          <div class="field"><label for="e-page">ページ</label><input id="e-page" inputmode="numeric" value="${esc(e.page || "")}"></div>
+        </div>
+        <div class="field"><label for="e-note">メモ</label><textarea id="e-note" class="grow" rows="2">${esc(e.note || "")}</textarea></div>
+        ${(e.contexts || []).map((c, i) => `<fieldset class="ctxedit" data-ctx="${i}"><legend>別の文 ${i + 1}</legend>
+          <div class="field"><label for="c-ex${i}">本の中の文</label><textarea id="c-ex${i}" class="grow" data-f="example">${esc(c.example)}</textarea></div>
+          <div class="field"><label for="c-me${i}">この文での意味</label><textarea id="c-me${i}" class="grow" data-f="meaning">${esc(c.meaning)}</textarea></div>
+          <div class="field"><label for="c-ja${i}">和訳</label><textarea id="c-ja${i}" class="grow" data-f="exampleJa">${esc(c.exampleJa)}</textarea></div>
+          <span class="hint">「本の中の文」を空にして保存すると、この文は消えます。</span></fieldset>`).join("")}
+        <p class="hint" id="e-msg" aria-live="polite"></p>
+        <div class="dlg-actions">
+          <button class="btn" type="submit" id="e-save">保存</button>
+          <button type="button" class="btn ghost" data-v="cancel">やめる</button>
+        </div>
+      </form>`;
+    dlg.hidden = false;
+    dlg.onclick = ev => { if (ev.target.closest('[data-v="cancel"]')) close(); };
+    document.addEventListener("keydown", onKey);
+    document.querySelectorAll("#eform textarea.grow").forEach(grow);
+    $("#e-meaning").focus();
+    $("#eform").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const msg = $("#e-msg"), btn = $("#e-save");
+      const patch = {
+        text: $("#e-text").value.trim().replace(/\s+/g, " "),
+        kind: $("#e-kind").value,
+        meaning: $("#e-meaning").value.trim(),
+        pron: $("#e-pron").value.trim(),
+        example: $("#e-example").value.trim(),
+        exampleJa: $("#e-examplejp").value.trim(),
+        book: $("#e-book").value.trim(),
+        page: $("#e-page").value.trim(),
+        note: $("#e-note").value.trim()
+      };
+      if (!patch.text || !patch.meaning) return;
+      const before = e.contexts || [];
+      const contexts = before.map((c, i) => {
+        const n = { ...c };
+        document.querySelectorAll(`#eform [data-ctx="${i}"] [data-f]`).forEach(t => { n[t.dataset.f] = t.value.trim(); });
+        return n;
+      }).filter(c => c.example);
+      const ctxChanged = JSON.stringify(contexts) !== JSON.stringify(before);
+      if (!ctxChanged && Object.keys(patch).every(k => (e[k] || "") === patch[k])){ close(); return; }
+      if (entries.some(x => x.id !== e.id && !x.sample && (x.text || "").toLowerCase() === patch.text.toLowerCase())){
+        msg.textContent = "同じ表現がすでに登録されています。"; return;
+      }
+      if (!store){ msg.textContent = "記録を読み込み中です。少し待ってからもう一度押してください。"; return; }
+      btn.disabled = true; msg.textContent = "保存しています…";
+      try {
+        if (ctxChanged) patch.contexts = contexts;
+        await store.update(e.id, patch);
+        if (current && current.id === e.id){ current.e = { ...current.e, ...patch }; showResult(current.e, "更新しました", current.canUndo, current.ctxAt); }
+        close();
+      } catch {
+        msg.textContent = "保存できませんでした。もう一度お試しください。"; btn.disabled = false;
+      }
+    });
+  }
+
+  function showResult(e, status, canUndo, ctxAt){
+    current = { id: e.id, e, canUndo, ctxAt };
+    $("#l-result").innerHTML = `
+      <article class="result">
+        <div class="slip-head"><span class="expr">${esc(e.text)}</span><span class="chip">${esc(e.kind)}</span></div>
+        ${(e.pron || canSpeak) ? `<div class="pron">${esc(e.pron || "")}${canSpeak ? `<button type="button" class="mini" data-act="speak">発音を聞く</button>` : ""}</div>` : ""}
+        <p class="meaning" style="font-size:1.05rem">${esc(e.meaning)}</p>
+        ${e.note || e.src === "dict" ? `<p class="note">${esc(e.note)}</p>` : ""}
+        ${e.example ? `<p class="ex">${esc(e.example)}</p>` : ""}
+        ${e.example && e.exampleJa ? `<p class="exja">${esc(e.exampleJa)}</p>` : ""}
+        ${e.book ? `<div class="meta"><span>${esc(e.book)}${e.page ? ` · p.${esc(e.page)}` : ""}</span></div>` : ""}
+        ${ctxHTML(e)}
+        ${canUndo && e.src === "dict" ? sensePicker(e) : ""}
+        <p class="note">${e.src === "ai" ? "意味と和訳はGeminiが作ったものです。大事な語は辞書で確認できます。" : e.src === "dict" ? "意味は中に入っている辞書（EJDict）のものです。" : "大事な語は辞書で確認できます。"}</p>
+        ${dictLinks(e.text)}
+        <div class="slip-actions"><span class="state">${esc(status)}</span>${e.id && canWrite ? `<button type="button" class="mini" data-act="edit">編集</button>` : ""}${canUndo ? `<button type="button" class="mini" data-act="undo">取り消す</button>` : ""}${ctxAt ? `<button type="button" class="mini" data-act="undo-ctx">文の追加を取り消す</button>` : ""}</div>
+      </article>`;
+  }
+  $("#l-result").addEventListener("click", async ev => {
+    const b = ev.target.closest("button[data-act]"); if (!b || !current) return;
+    if (b.dataset.act === "speak"){ speak(current.e.text); return; }
+    if (b.dataset.act === "edit"){ openEdit(current.e); return; }
+    if (b.dataset.act === "undo-ctx"){
+      const contexts = (entries.find(x => x.id === current.id)?.contexts || []).filter(c => c.at !== current.ctxAt);
+      try { await store.update(current.id, { contexts }); $("#l-msg").textContent = ""; showResult({ ...current.e, contexts }, "文の追加を取り消しました", false); }
+      catch (e) { $("#l-msg").textContent = errCopy(e?.code); }
+      return;
+    }
+    if (b.dataset.act === "undo" && store && current.id){
+      b.disabled = true;
+      try { await store.remove(current.id); $("#l-result").innerHTML = ""; $("#l-msg").textContent = "取り消しました。"; current = null; }
+      catch { b.disabled = false; $("#l-msg").textContent = "取り消せませんでした。一覧から削除してください。"; }
+    }
+  });
+
+  // 辞書の意味が複数あるとき、残したいものを選べるようにする
+  function sensePicker(e){
+    const info = Dict.ready && Dict.find(e.text);
+    if (!info || info.senses.length < 2) return "";
+    const on = new Set(Dict.defaultSenses(info));
+    if (Dict.joinSenses([...on]) !== e.meaning) return "";
+    return `<details class="senses"><summary>意味を選び直す（全部で${info.senses.length}個）</summary>` +
+      info.senses.map((s, i) => `<label class="sense"><input type="checkbox" data-sense="${i}"${on.has(s) ? " checked" : ""}>${s.pos ? `<span class="chip">${esc(s.pos)}</span>` : ""}<span>${esc(s.text)}</span></label>`).join("") + `</details>`;
+  }
+  $("#l-result").addEventListener("change", async ev => {
+    if (!ev.target.matches("[data-sense]") || !current) return;
+    const info = Dict.find(current.e.text);
+    const picked = [...document.querySelectorAll("#l-result [data-sense]:checked")].map(x => info.senses[+x.dataset.sense]);
+    const st = $("#l-result .state");
+    if (!picked.length){ ev.target.checked = true; st.textContent = "意味は1つ以上選んでください"; return; }
+    const { meaning, note } = Dict.toRecord(info, picked);
+    try {
+      await store.update(current.id, { meaning, note });
+      current.e = { ...current.e, meaning, note };
+      $("#l-result .meaning").textContent = meaning;
+      const n = $("#l-result .note"); if (n) n.textContent = note;
+      st.textContent = "意味を更新しました";
+    } catch (e) { st.textContent = errCopy(e?.code); }
+  });
+
+  function renderRecent(){
+    const el = $("#recent"), rows = entries.slice(0, 5);
+    if (!rows.length){ el.innerHTML = `<div class="empty">まだ記録がありません。上の欄に、本で出会った単語を入れてみましょう。</div>`; return; }
+    el.innerHTML = `<h2>最近の登録</h2>` + rows.map(e => `
+      <div class="rec"><span class="w">${esc(e.text)}</span>${e.pron ? `<span class="pron">${esc(e.pron)}</span>` : ""}<span class="m">${esc(e.meaning)}</span></div>`).join("");
+  }
+
+  // ---------- 手入力 ----------
+  $("#form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!store || !canWrite) return;
+    const d = {
+      text: $("#f-text").value.trim(),
+      kind: document.querySelector('input[name="kind"]:checked').value,
+      meaning: $("#f-meaning").value.trim(),
+      pron: $("#f-pron").value.trim(),
+      example: $("#f-example").value.trim(),
+      exampleJa: $("#f-examplejp").value.trim(),
+      book: $("#f-book").value.trim(),
+      page: $("#f-page").value.trim(),
+      note: $("#f-note").value.trim(),
+      learned: false,
+      createdAt: Date.now()
+    };
+    if (!d.text || !d.meaning) return;
+    $("#save").disabled = true;
+    try {
+      await store.add(d);
+      try { localStorage.setItem("word-notebook-lastbook", d.book); } catch {}
+      $("#l-book").value = d.book; updateSum();
+      ["#f-text","#f-meaning","#f-pron","#f-example","#f-examplejp","#f-page","#f-note"].forEach(s => $(s).value = "");
+      $("#k-word").checked = true; growAll();
+      $("#lookup-msg").textContent = "";
+      flash("「" + d.text + "」を記録しました");
+      $("#f-text").focus();
+    } catch (err) {
+      flash(err?.code === "quota_exceeded" ? errCopy(err.code) : "保存できませんでした。もう一度お試しください。", true);
+    } finally { $("#save").disabled = false; }
+  });
+  function flash(msg, bad){ const t = $("#toast"); t.textContent = msg; t.style.color = bad ? "var(--danger)" : "var(--done)"; clearTimeout(flash.t); flash.t = setTimeout(()=>t.textContent="", 3500); }
+
+  // ---------- list ----------
+  ["#q","#fk","#fs","#fb"].forEach(s => $(s).addEventListener("input", renderList));
+
+  function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function fmtDate(t){ const d = new Date(t); return isNaN(d) ? "" : `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`; }
+
+  function fmtDateTime(t){ const d = new Date(t); return isNaN(d) ? "" : `${fmtDate(t)} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
+
+  function render(){
+    const total = entries.length, done = entries.filter(e=>e.learned).length;
+    const books = [...new Set(entries.map(e=>e.book).filter(Boolean))];
+    $("#stats").innerHTML = `<span>記録 <b>${total}</b></span><span>覚えた <b>${done}</b></span><span>本 <b>${books.length}</b></span>`;
+    $("#books").innerHTML = books.map(b=>`<option value="${esc(b)}">`).join("");
+    const fb = $("#fb"), cur = fb.value;
+    fb.innerHTML = `<option value="">すべての本</option>` + books.map(b=>`<option${b===cur?" selected":""}>${esc(b)}</option>`).join("");
+    fb.hidden = books.length < 2;
+    $("#save").disabled = !store || !canWrite;
+    renderRecent();
+    renderList();
+    if (view==="review") renderCard();
+  }
+
+  function renderList(){
+    const q = $("#q").value.trim().toLowerCase(), k = $("#fk").value, s = $("#fs").value, b = $("#fb").value;
+    const shown = entries.filter(e =>
+      (!q || [e.text,e.meaning,e.example,e.note,...(e.contexts||[]).flatMap(c => [c.meaning,c.example])].some(x => (x||"").toLowerCase().includes(q))) &&
+      (!k || e.kind===k) && (!b || e.book===b) &&
+      (!s || (s==="done" ? e.learned : !e.learned)));
+    sortEntries(shown);
+    const el = $("#list");
+    $("#collapse-all").hidden = !entries.some(e => expanded.has(e.id));
+    if (!entries.length){ el.innerHTML = `<div class="empty">まだ記録がありません。「調べる」タブから、本で出会った単語を調べてみましょう。</div>`; return; }
+    if (!shown.length){ el.innerHTML = `<div class="empty">条件に合う記録がありません。</div>`; return; }
+    el.innerHTML = shown.map(e => `
+      <div class="swipe${pendingDelete===e.id?" open":""}" data-id="${esc(e.id)}">
+      <button type="button" class="reveal-del" data-act="confirm" tabindex="${pendingDelete===e.id?0:-1}">削除する</button>
+      <article class="slip${e.learned?" learned":""}">
+        <div class="slip-head" role="button" tabindex="0" aria-expanded="${expanded.has(e.id)}">
+          <span class="expr">${esc(e.text)}</span>${starHTML(e)}
+        </div>
+        <div class="slip-body"${expanded.has(e.id) ? "" : " hidden"}>
+        <div class="chips">
+          <span class="chip">${esc(e.kind)}</span>
+          ${e.learned?`<span class="chip ok">覚えた</span>`:""}
+          ${e.sample?`<span class="chip sample">例</span>`:""}
+        </div>
+        ${(e.pron || canSpeak) ? `<div class="pron">${esc(e.pron || "")}${canSpeak ? `<button class="mini" data-act="speak">発音を聞く</button>` : ""}</div>` : ""}
+        <p class="meaning">${esc(e.meaning)}</p>
+        ${e.example?`<p class="ex">${esc(e.example)}</p>`:""}
+        ${e.example && e.exampleJa ? `<p class="exja">${esc(e.exampleJa)}</p>` : ""}
+        ${ctxHTML(e)}
+        ${e.note?`<p class="note">メモ：${esc(e.note)}</p>`:""}
+        ${dictLinks(e.text)}
+        <div class="meta">${e.book?`<span>${esc(e.book)}${e.page?` · p.${esc(e.page)}`:""}</span>`:""}<span>登録 ${fmtDate(e.createdAt)}</span>${e.lookupCount ? `<span>再検索 ${e.lookupCount}回 · 最後 ${fmtDateTime(e.lastLookedUpAt)}</span>` : ""}</div>
+        ${canWrite?`<div class="slip-actions">
+          <button class="mini" data-act="toggle">${e.learned?"覚えていないに戻す":"覚えた"}</button>
+          <button class="mini" data-act="edit">編集</button>
+          <button class="mini" data-act="delete">削除</button>
+        </div>`:""}
+        </div>
+      </article></div>`).join("");
+  }
+
+  $("#collapse-all").addEventListener("click", () => { expanded.clear(); renderList(); });
+  function toggleOpen(head){
+    const id = head.closest("[data-id]").dataset.id;
+    if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+    renderList();
+    return id;
+  }
+  $("#list").addEventListener("keydown", ev => {
+    const h = ev.target.closest && ev.target.closest(".slip-head");
+    if (!h || (ev.key !== "Enter" && ev.key !== " ")) return;
+    ev.preventDefault();
+    const id = toggleOpen(h);
+    const again = document.querySelector('[data-id="' + CSS.escape(id) + '"] .slip-head');
+    if (again) again.focus();
+  });
+  $("#list").addEventListener("click", async ev => {
+    const head = ev.target.closest(".slip-head");
+    if (head && !ev.target.closest("button,a")){ toggleOpen(head); return; }
+    const btn = ev.target.closest("button[data-act]"); if (!btn) return;
+    const id = btn.closest("[data-id]").dataset.id, e = entries.find(x=>x.id===id); if (!e) return;
+    const act = btn.dataset.act;
+    if (act==="speak"){ speak(e.text); return; }
+    if (act==="edit"){ openEdit(e); return; }
+    if (!store) return;
+    if (act==="delete"){ pendingDelete = id; renderList(); return; }
+    if (act==="cancel"){ pendingDelete = null; renderList(); return; }
+    btn.disabled = true;
+    try {
+      if (act==="toggle") await store.update(id, {learned: !e.learned});
+      if (act==="confirm"){ pendingDelete = null; await store.remove(id); }
+    } catch { showStatus("変更を保存できませんでした。もう一度お試しください。"); btn.disabled = false; }
+  });
+
+  // 左にスライドすると「削除する」が出る（マウスのドラッグでも同じ）
+  const REV = 96;
+  let sw = null, suppressClick = false;
+  const listEl = $("#list");
+  listEl.addEventListener("pointerdown", ev => {
+    if (!canWrite || ev.target.closest("button")) return;
+    const wrap = ev.target.closest(".swipe"); if (!wrap) return;
+    sw = { wrap, el: wrap.querySelector(".slip"), x: ev.clientX, y: ev.clientY, dx: 0, lock: null, base: wrap.classList.contains("open") ? -REV : 0 };
+  });
+  listEl.addEventListener("pointermove", ev => {
+    if (!sw) return;
+    const dx = ev.clientX - sw.x, dy = ev.clientY - sw.y;
+    if (sw.lock === null){
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      sw.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+      if (sw.lock === "x"){ sw.el.style.transition = "none"; listEl.style.userSelect = "none"; try { listEl.setPointerCapture(ev.pointerId); } catch {} }
+    }
+    if (sw.lock !== "x") return;
+    sw.dx = dx;
+    sw.el.style.transform = `translateX(${Math.max(-REV - 24, Math.min(0, sw.base + dx))}px)`;
+  });
+  function endSwipe(){
+    if (!sw) return;
+    const s = sw; sw = null;
+    if (s.lock !== "x") return;
+    suppressClick = true; setTimeout(() => { suppressClick = false; }, 80);
+    listEl.style.userSelect = "";
+    s.el.style.transition = ""; s.el.style.transform = "";
+    pendingDelete = (s.base + s.dx) < -REV / 2 ? s.wrap.dataset.id : null;
+    renderList();
+  }
+  listEl.addEventListener("pointerup", endSwipe);
+  listEl.addEventListener("pointercancel", endSwipe);
+  // 開いている行の外をタップしたら閉じる
+  document.addEventListener("click", ev => {
+    if (suppressClick || !pendingDelete) return;
+    if (ev.target.closest && ev.target.closest(".swipe.open")) return;
+    pendingDelete = null; renderList();
+    ev.stopPropagation();
+  }, true);
+
+  // ---------- クラウド保存 ----------
+  function cloudState(s, why){
+    const b = $("#cloud"), t = new Date();
+    b.hidden = !Cloud.conf();
+    b.style.color = s === "error" ? "var(--danger)" : "";
+    b.textContent = s === "busy" ? "クラウドに保存中…" : s === "ok" ? "クラウドに保存済み " + t.getHours() + ":" + String(t.getMinutes()).padStart(2,"0") : why + "（押すともう一度）";
+  }
+  $("#cloud").addEventListener("click", () => Cloud.run());
+
+  // ---------- 設定 ----------
+  function applySettings(data){ settings = { ...SETTINGS_DEFAULT, ...(data || {}) }; renderList(); }
+
+  function sortEntries(arr){
+    const by = settings.sort;
+    const num = v => { const n = parseInt(v, 10); return isNaN(n) ? Infinity : n; };
+    if (by === "old") arr.sort((a,b) => (a.createdAt||0) - (b.createdAt||0));
+    else if (by === "count") arr.sort((a,b) => (b.lookupCount||0) - (a.lookupCount||0) || (b.createdAt||0) - (a.createdAt||0));
+    else if (by === "book") arr.sort((a,b) => (a.book?0:1) - (b.book?0:1) || (a.book||"").localeCompare(b.book||"", "ja") || (num(a.page) - num(b.page)) || (a.createdAt||0) - (b.createdAt||0));
+    else if (by === "abc") arr.sort((a,b) => (a.text||"").localeCompare(b.text||"", "en", { sensitivity: "base" }));
+    return arr;
+  }
+
+  function starHTML(e){
+    if (!settings.stars) return "";
+    const c = e.lookupCount || 0;
+    const n = c >= settings.star3 ? 3 : c >= settings.star2 ? 2 : c >= settings.star1 ? 1 : 0;
+    return n ? `<span class="stars" title="再検索 ${c}回" aria-label="重要度 ${n}">${"★".repeat(n)}</span>` : "";
+  }
+
+  // ページ内のダイアログを開く（閉じる処理を返す）
+  function openPanel(html){
+    const dlg = $("#dlg"), prev = document.activeElement;
+    const onKey = ev => { if (ev.key === "Escape") close(); };
+    const close = () => {
+      dlg.hidden = true; dlg.innerHTML = ""; dlg.onclick = null;
+      document.removeEventListener("keydown", onKey);
+      try { prev && prev.focus && prev.focus(); } catch {}
+    };
+    dlg.innerHTML = html;
+    dlg.hidden = false;
+    dlg.onclick = ev => { if (ev.target.closest('[data-v="cancel"]')) close(); };
+    document.addEventListener("keydown", onKey);
+    return close;
+  }
+
+  function openSettings(){
+    const s = settings;
+    const sortOpts = [["new","新しい順"],["old","古い順"],["count","再検索の多い順"],["book","本ごと（ページ順）"],["abc","アルファベット順"]];
+    const close = openPanel(`
+      <form class="dialog" id="sform" role="dialog" aria-modal="true" aria-labelledby="dlg-title" autocomplete="off">
+        <h2 id="dlg-title">設定</h2>
+        <div class="field">
+          <label for="s-sort">一覧の並べ替え</label>
+          <select id="s-sort">${sortOpts.map(([v,l]) => `<option value="${v}"${s.sort===v ? " selected" : ""}>${l}</option>`).join("")}</select>
+        </div>
+        <div class="field">
+          <label for="s-gap">再検索を数えない時間（分）</label>
+          <input id="s-gap" type="number" inputmode="numeric" min="0" max="120" step="1" value="${esc(s.gapMin)}">
+          <span class="hint">前に数えてからこの時間以内の再検索は、二度押しとみなして数えません。</span>
+        </div>
+        <div class="field">
+          <label class="check" for="s-stars"><input type="checkbox" id="s-stars"${s.stars ? " checked" : ""}>一覧に重要度の星を表示する</label>
+          <span class="hint">再検索の回数が、次の回数以上になると星が付きます。</span>
+          <div class="row3">
+            <div class="field"><label for="s-star1">★</label><input id="s-star1" type="number" inputmode="numeric" min="1" step="1" value="${esc(s.star1)}"></div>
+            <div class="field"><label for="s-star2">★★</label><input id="s-star2" type="number" inputmode="numeric" min="1" step="1" value="${esc(s.star2)}"></div>
+            <div class="field"><label for="s-star3">★★★</label><input id="s-star3" type="number" inputmode="numeric" min="1" step="1" value="${esc(s.star3)}"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="s-key">Geminiの鍵（任意）</label>
+          <input id="s-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="空のままなら、辞書だけで動きます" value="${esc(Gemini.key())}">
+          <span class="hint">入れておくと、本の中の文を添えたときと、辞書にない表現のときだけ、Geminiが意味と和訳を出します。そのとき、調べた語・文・本のタイトルがGoogleに送られます。無料枠では、送った内容がGoogleの製品の改善に使われます。鍵はこの端末の中だけに保存され、書き出しには含まれません。</span>
+          <a class="hint" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">鍵を発行するページ（Google AI Studio）を開く</a>
+        </div>
+        <div class="field">
+          <label for="s-model">Geminiのモデル名</label>
+          <input id="s-model" autocapitalize="none" spellcheck="false" value="${esc(Gemini.model())}">
+          <span class="hint">ふだんは変えなくて大丈夫です。「モデルが見つかりません」と出たときだけ、新しい名前に直してください。</span>
+        </div>
+        <div class="field">
+          <label for="s-repo">クラウド保存（任意）：GitHubの保存場所</label>
+          <input id="s-repo" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ユーザー名/リポジトリ名" value="${esc(Cloud.conf()?.repo || "")}">
+          <label for="s-token">GitHubの鍵</label>
+          <input id="s-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(Cloud.conf()?.token || "")}">
+          <span class="hint">入れておくと、記録が変わるたびに自分のGitHubの非公開の場所へ自動で保存し、同じ設定をした端末どうしで記録が揃います。空にすると止まります。2つの鍵は、この端末の中だけに保存されます。</span>
+        </div>
+        <p class="hint">辞書：<a href="https://github.com/kujirahand/EJDict" target="_blank" rel="noopener noreferrer">EJDict</a>（CC0）　発音：<a href="https://github.com/open-dict-data/ipa-dict" target="_blank" rel="noopener noreferrer">ipa-dict</a>（<a href="LICENSE-ipa-dict.txt" target="_blank">MIT</a>）</p>
+        <p class="hint" id="s-msg" aria-live="polite"></p>
+        <div class="dlg-actions">
+          <button class="btn" type="submit" id="s-save">保存</button>
+          <button type="button" class="btn ghost" data-v="cancel">やめる</button>
+        </div>
+      </form>`);
+    $("#s-sort").focus();
+    $("#sform").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const msg = $("#s-msg"), btn = $("#s-save");
+      const int = id => { const v = $(id).value.trim(); return /^\d+$/.test(v) ? parseInt(v, 10) : NaN; };
+      const gapMin = int("#s-gap"), star1 = int("#s-star1"), star2 = int("#s-star2"), star3 = int("#s-star3");
+      if (isNaN(gapMin) || gapMin > 120){ msg.textContent = "数えない時間は、0〜120の整数で入れてください。"; return; }
+      if ([star1, star2, star3].some(n => isNaN(n) || n < 1)){ msg.textContent = "星の回数は、1以上の整数で入れてください。"; return; }
+      if (!(star1 < star2 && star2 < star3)){ msg.textContent = "星の回数は、★ < ★★ < ★★★ の順に大きくしてください。"; return; }
+      if (!store){ msg.textContent = "読み込み中です。少し待ってからもう一度押してください。"; return; }
+      const next = { ...settings, sort: $("#s-sort").value, gapMin, stars: $("#s-stars").checked, star1, star2, star3 };
+      btn.disabled = true; msg.textContent = "保存しています…";
+      try {
+        const was = Cloud.conf(), repo = $("#s-repo").value, token = $("#s-token").value;
+        if ((was?.repo || "") !== repo.trim() || (was?.token || "") !== token.trim()){
+          msg.textContent = "GitHubにつないでいます…";
+          if (await Cloud.connect(repo, token)) Cloud.run(); else cloudState("");
+        }
+        await store.saveSettings(next);
+        Gemini.save($("#s-key").value, $("#s-model").value);
+        settings = next; renderList(); close();
+        footMsg("設定を保存しました。");
+      } catch (e) {
+        msg.textContent = e?.message && !e.name ? e.message : "保存できませんでした。もう一度お試しください。"; btn.disabled = false;
+      }
+    });
+  }
+
+  // ---------- 書き出し（CSV） ----------
+  function toCSV(rows){
+    const cols = [["text","英語の表現"],["kind","種類"],["meaning","意味"],["pron","発音"],["example","本の中の文"],["exampleJa","和訳"],["book","本"],["page","ページ"],["note","メモ"],["learned","覚えた"],["lookupCount","再検索回数"],["lastLookedUpAt","最後に数えた再検索"],["createdAt","登録日時"],["contexts","別の文（データ）"]];
+    const cell = v => { const t = String(v ?? ""); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const val = (e, k) => k === "learned" ? (e.learned ? "はい" : "いいえ")
+      : (k === "createdAt" || k === "lastLookedUpAt") ? (e[k] ? fmtDateTime(e[k]) : "")
+      : k === "contexts" ? (e.contexts?.length ? JSON.stringify(e.contexts) : "")
+      : k === "lookupCount" ? (e.lookupCount || 0) : e[k];
+    return [cols.map(c => c[1]).join(","), ...rows.map(e => cols.map(([k]) => cell(val(e, k))).join(","))].join("\r\n");
+  }
+
+  let footTimer = null;
+  function footMsg(t){ const m = $("#foot-msg"); m.textContent = t; clearTimeout(footTimer); footTimer = setTimeout(() => { m.textContent = ""; }, 5000); }
+
+  function openCsvCopy(csv){
+    openPanel(`
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+        <h2 id="dlg-title">記録を書き出す</h2>
+        <p class="hint">この画面ではファイルとして保存できないため、内容をコピーしてください。メモ帳などに貼り付けて「.csv」で保存すると、表計算アプリで開けます。</p>
+        <textarea id="csv-text" readonly aria-label="CSVの内容">${esc(csv)}</textarea>
+        <p class="hint" id="csv-msg" aria-live="polite"></p>
+        <div class="dlg-actions">
+          <button type="button" class="btn" id="csv-copy">コピー</button>
+          <button type="button" class="btn ghost" data-v="cancel">閉じる</button>
+        </div>
+      </div>`);
+    $("#csv-copy").addEventListener("click", () => {
+      const ta = $("#csv-text"), msg = $("#csv-msg");
+      const fallback = () => { ta.focus(); ta.select(); msg.textContent = "全体を選択しました。コピーの操作をしてください。"; };
+      try { navigator.clipboard.writeText(csv).then(() => { msg.textContent = "コピーしました。"; }, fallback); } catch { fallback(); }
+    });
+  }
+
+  $("#open-settings").addEventListener("click", openSettings);
+  $("#export-csv").addEventListener("click", async () => {
+    const rows = entries.filter(e => !e.sample);
+    if (!rows.length){ footMsg("書き出す記録がまだありません。"); return; }
+    const csv = toCSV(rows);
+    const name = "単語ノート_" + fmtDate(Date.now()).replace(/\./g, "") + ".csv";
+    const file = new File(["\ufeff" + csv], name, { type: "text/csv" });
+    // スマホでは共有の画面から「ファイルに保存」、パソコンではそのままダウンロード
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })){
+      try { await navigator.share({ files: [file] }); footMsg(rows.length + "件を書き出しました。"); }
+      catch (err) { if (err?.name === "AbortError") footMsg("書き出しをやめました。"); else openCsvCopy(csv); }
+      return;
+    }
+    try {
+      const a = document.createElement("a"), url = URL.createObjectURL(file);
+      a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      footMsg(rows.length + "件を書き出しました。");
+    } catch { openCsvCopy(csv); }
+  });
+
+  // ---------- 取り込み（CSV） ----------
+  function parseCSV(t){
+    t = t.replace(/^\ufeff/, "");
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < t.length; i++){
+      const c = t[i];
+      if (q){ if (c === '"'){ if (t[i+1] === '"'){ cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"' && cell === "") q = true;
+      else if (c === ","){ row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r"){ if (c === "\r" && t[i+1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += c;
+    }
+    if (cell || row.length){ row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(x => x.trim()));
+  }
+  function toMs(v){
+    const s = String(v || "").trim(); if (!s) return 0;
+    if (/^\d{12,}$/.test(s)) return Number(s);
+    const m = /^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})(?: (\d{1,2}):(\d{2})(?::\d{2})?)?$/.exec(s);
+    const n = m ? new Date(+m[1], m[2]-1, +m[3], +(m[4]||0), +(m[5]||0)).getTime() : Date.parse(s);
+    return isNaN(n) ? 0 : n;
+  }
+  const COLS = { text:["英語の表現"], kind:["種類"], meaning:["意味"], pron:["発音"], example:["本の中の文"], exampleJa:["和訳"], book:["本","本のタイトル"], page:["ページ"], note:["メモ"], learned:["覚えた"], lookupCount:["再検索回数"], lastLookedUpAt:["最後に数えた再検索"], createdAt:["登録日時"], contexts:["別の文（データ）"] };
+  async function importCSV(textData){
+    const rows = parseCSV(textData);
+    const head = (rows.shift() || []).map(x => x.trim());
+    const at = {}; for (const k in COLS) at[k] = head.findIndex(x => COLS[k].includes(x));
+    if (at.text < 0 || at.meaning < 0) throw new Error("1行目に「英語の表現」と「意味」の列が見つかりません。書き出したCSVを、1行目から全部入れてください。");
+    const have = new Set(entries.map(e => (e.text || "").toLowerCase())), list = [];
+    let skipped = 0, bad = 0;
+    const now = Date.now();
+    rows.forEach((r, i) => {
+      const g = k => at[k] < 0 ? "" : (r[at[k]] || "").trim();
+      const text = g("text").replace(/\s+/g, " "), meaning = g("meaning");
+      if (!text || !meaning){ bad++; return; }
+      if (have.has(text.toLowerCase())){ skipped++; return; }
+      have.add(text.toLowerCase());
+      const d = { text, meaning, kind: KINDS.includes(g("kind")) ? g("kind") : text.includes(" ") ? "熟語" : "単語",
+        pron: g("pron"), example: g("example"), exampleJa: g("exampleJa"), book: g("book"), page: g("page"), note: g("note"),
+        learned: /^(はい|true|1|覚えた)$/i.test(g("learned")), createdAt: toMs(g("createdAt")) || now - i };
+      const c = parseInt(g("lookupCount"), 10); if (c > 0) d.lookupCount = c;
+      const l = toMs(g("lastLookedUpAt")); if (l) d.lastLookedUpAt = l;
+      try { const x = JSON.parse(g("contexts") || "[]"); if (Array.isArray(x) && x.length) d.contexts = x.filter(c => c && c.example); } catch {}
+      list.push(d);
+    });
+    if (list.length) await store.addMany(list);
+    return { added: list.length, skipped, bad };
+  }
+  $("#import-csv").addEventListener("click", () => {
+    openPanel(`
+      <form class="dialog" id="iform" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+        <h2 id="dlg-title">CSVを取り込む</h2>
+        <p class="hint">「記録を書き出す」で保存したCSVを選んでください。今ある記録は消えません。同じ表現は飛ばします。</p>
+        <div class="field"><label for="i-file">ファイルを選ぶ</label><input id="i-file" type="file" accept=".csv,text/csv,text/plain"></div>
+        <div class="field"><label for="i-text">または、中身を貼り付ける</label><textarea id="i-text" rows="4"></textarea></div>
+        <p class="hint" id="i-msg" aria-live="polite"></p>
+        <div class="dlg-actions">
+          <button class="btn" type="submit" id="i-go">取り込む</button>
+          <button type="button" class="btn ghost" data-v="cancel">閉じる</button>
+        </div>
+      </form>`);
+    $("#iform").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const msg = $("#i-msg"), f = $("#i-file").files[0];
+      if (!store){ msg.textContent = "このブラウザでは記録を保存できません。"; return; }
+      try {
+        let t = $("#i-text").value;
+        if (f){
+          const buf = await f.arrayBuffer();
+          try { t = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch { t = new TextDecoder("shift_jis").decode(buf); }
+        }
+        if (!t.trim()){ msg.textContent = "ファイルを選ぶか、中身を貼り付けてください。"; return; }
+        const r = await importCSV(t);
+        msg.textContent = r.added + "件を取り込みました。" + (r.skipped ? "登録済みの" + r.skipped + "件は飛ばしました。" : "") + (r.bad ? "表現か意味が空の" + r.bad + "件は入れていません。" : "");
+      } catch (e) { msg.textContent = e?.code ? errCopy(e.code) : (e?.message || "取り込めませんでした。"); }
+    });
+  });
+
+  // ---------- review ----------
+  function startReview(){
+    const pool = entries.filter(e=>!e.learned);
+    deck = (pool.length ? pool : entries).map(e=>e.id).sort(()=>Math.random()-.5);
+    idx = 0; revealed = false;
+  }
+  function renderCard(){
+    const card = $("#card"), acts = $("#review-actions"), prog = $("#progress");
+    if (!entries.length){ card.innerHTML = `<p class="empty">記録が増えたら、ここでカード形式で復習できます。</p>`; acts.innerHTML = ""; prog.textContent = ""; return; }
+    if (idx >= deck.length){
+      card.innerHTML = `<p style="font-weight:700;margin:0">ひと通り見終わりました</p><p class="sub">「覚えた」にしたものは次から出てきません。</p>`;
+      acts.innerHTML = `<button class="btn" id="again">もう一周する</button>`;
+      $("#again").onclick = () => { startReview(); renderCard(); };
+      prog.textContent = ""; return;
+    }
+    const e = entries.find(x=>x.id===deck[idx]);
+    if (!e){ idx++; return renderCard(); }
+    prog.textContent = `${idx+1} / ${deck.length}`;
+    card.innerHTML = `<span class="expr">${esc(e.text)}</span><span class="chip">${esc(e.kind)}</span>` +
+      (revealed ? `<div class="answer">${e.pron?`<div class="pron">${esc(e.pron)}</div>`:""}<p class="meaning" style="font-weight:500">${esc(e.meaning)}</p>${e.example?`<p class="ex" style="text-align:left">${esc(e.example)}</p>`:""}${e.example && e.exampleJa ? `<p class="exja" style="text-align:left">${esc(e.exampleJa)}</p>` : ""}${ctxHTML(e)}${e.book?`<p class="meta" style="justify-content:center">${esc(e.book)}${e.page?` · p.${esc(e.page)}`:""}</p>`:""}</div>`
+                : `<p class="sub">意味を思い出してから、答えを見てください</p>`);
+    if (!revealed){
+      acts.innerHTML = `<button class="btn" id="reveal">答えを見る</button>`;
+      $("#reveal").onclick = () => { revealed = true; renderCard(); };
+    } else {
+      acts.innerHTML = `${canSpeak?`<button class="btn ghost" id="say">発音を聞く</button>`:""}<button class="btn ghost" id="next">まだ不安</button>${canWrite?`<button class="btn" id="got">覚えた</button>`:""}`;
+      if (canSpeak) $("#say").onclick = () => speak(e.text);
+      $("#next").onclick = () => { idx++; revealed = false; renderCard(); };
+      if (canWrite) $("#got").onclick = async () => { try { await store.update(e.id, {learned:true}); } catch {} idx++; revealed = false; renderCard(); };
+    }
+  }
+})();
+</script>
+</body>
+</html>
