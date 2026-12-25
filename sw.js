@@ -1,5 +1,5 @@
 // 一度開いたあとは、通信なしでもすぐ開けるようにする
-const SHELL = "notebook-shell-00db56c2f7", DICT = "notebook-dict-041c9a36a0", FONTS = "notebook-fonts";
+const SHELL = "notebook-shell-7ec2e87c93", DICT = "notebook-dict-041c9a36a0", FONTS = "notebook-fonts";
 self.addEventListener("install", ev => ev.waitUntil((async () => {
   const c = await caches.open(SHELL);
   await c.addAll(["index.html", "dict.js", "phrases.js", "gemini.js", "sync.js", "manifest.webmanifest", "icon-180.png"].map(u => new Request(u, { cache: "reload" })));
