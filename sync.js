@@ -109,7 +109,7 @@
     clearTimeout(timer);
     if (running) { again = true; return running; }
     onState("busy");
-    running = once(c).then(() => onState("ok"), e => onState("error", errorText(e?.code)))
+    running = once(c).then(() => onState("ok"), e => onState("error", errorText(e?.code), e?.code))
       .finally(() => { running = null; if (again) { again = false; soon(); } });
     return running;
   }

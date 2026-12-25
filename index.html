@@ -33,7 +33,7 @@
 body{margin:0;-webkit-text-size-adjust:100%;background:var(--paper);color:var(--ink);font-family:var(--f-ja);font-size:15px;line-height:1.65}
 .wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
 header{display:flex;flex-direction:column;gap:2px}
-h1{font-family:var(--f-ja);font-weight:700;font-size:1.35rem;margin:0;text-wrap:balance}
+h1{font-family:var(--f-ja);font-weight:700;font-size:1.05rem;margin:0;text-wrap:balance}
 .sub{color:var(--muted);font-size:.85rem;margin:0}
 .stats{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .stats b{color:var(--ink);font-weight:500}
@@ -44,6 +44,10 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .notice{font-size:.85rem;color:var(--muted);background:var(--sheet);border:1px dashed var(--rule);border-radius:8px;padding:10px 12px}
+
+.alert{border-left:3px solid var(--danger);background:var(--sheet);padding:10px 12px;display:grid;gap:8px;font-size:.9rem}
+.alert p{margin:0}
+.alert div{display:flex;gap:8px;flex-wrap:wrap}
 
 /* form */
 form{display:grid;gap:14px}
@@ -90,7 +94,7 @@ details.ctx .field,details.ctx .row{margin-bottom:12px}
 .rec:last-child{border-bottom:1px solid var(--rule)}
 .rec .w{font-family:var(--f-en);font-weight:600;font-size:1.08rem;overflow-wrap:anywhere}
 .rec .pron{font-size:.78rem}
-.rec .m{color:var(--muted);font-size:.88rem;min-width:0;overflow-wrap:anywhere;flex-basis:100%}
+.rec .m{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--muted);font-size:.88rem;min-width:0;overflow-wrap:anywhere;flex-basis:100%}
 
 .dicts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.78rem;color:var(--muted)}
 .dicts a{color:var(--accent);border:1px solid var(--rule);border-radius:5px;padding:2px 10px;text-decoration:none;font-size:.8rem}
@@ -136,6 +140,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
 .swipe{position:relative;overflow:hidden;border-top:1px solid var(--rule)}
 .swipe:last-child{border-bottom:1px solid var(--rule)}
 .reveal-del{position:absolute;top:0;right:0;bottom:0;width:96px;border:0;background:#b23a3a;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.swipe:not(.open):not(.moving) .reveal-del{visibility:hidden}
 .reveal-del:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
 .slip{position:relative;background:var(--paper);padding:0 2px;display:grid;gap:6px;min-width:0;touch-action:pan-y;transition:transform .2s ease}
 .swipe.open .slip{transform:translateX(-96px)}
@@ -155,7 +160,19 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
 .slip-body[hidden]{display:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 #collapse-all{justify-self:end}
+.result>.mean-text{font-size:1.2rem;line-height:1.55}
 .meaning{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.mean{display:grid;gap:3px;margin:0;overflow-wrap:anywhere}
+.mean .pos{font-size:.75rem;font-weight:500;color:var(--muted)}
+.mean .pos:not(:first-child){margin-top:6px}
+.mean .n{display:grid;grid-template-columns:1.3em 1fr}
+.mean .n i{font-style:normal;font-size:.8em;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:.2em}
+.result>.mean{font-size:1.2rem;line-height:1.55}
+.result .actions2,.result .src{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
+.result .actions2{border-top:1px solid var(--rule);padding-top:8px;margin-top:4px;font-size:.85rem}
+.result .src{font-size:.75rem;color:var(--muted)}
+.result .src a{color:var(--muted)}
+.speak{background:none;border:0;padding:4px 2px;font:inherit;font-family:var(--f-ja);font-size:.82rem;color:var(--accent);cursor:pointer;display:inline-flex;gap:5px;align-items:center}
 .exja{margin:0;font-size:.9rem;color:var(--muted);padding-left:12px;overflow-wrap:anywhere;white-space:pre-wrap}
 .ex{margin:0;font-family:var(--f-en);font-style:italic;font-size:1.02rem;color:var(--muted);border-left:2px solid var(--rule);padding-left:10px;overflow-wrap:anywhere;white-space:pre-wrap}
 .ctxs{display:grid;gap:6px;border-top:1px solid var(--rule);padding-top:8px;text-align:left}
@@ -174,6 +191,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
 .card .expr{font-size:1.8rem;background:none;padding:0}
 .card .answer{display:grid;gap:8px;max-width:46ch}
 .card .pron{justify-content:center}
+.card .mean{text-align:left;justify-self:center}
 .progress{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:no-preference){.card,.result{animation:in .25s ease-out}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
 </style>
@@ -182,9 +200,8 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
 <div class="wrap">
   <header>
     <h1>読書の単語ノート</h1>
-    <p class="sub">調べた単語を、意味と発音つきで自動で残す</p>
-    <div class="stats" id="stats"></div>
   </header>
+  <div class="alert" id="cloud-alert" role="alert" hidden><p></p><div><button type="button" class="mini" data-a="settings">設定を開く</button><button type="button" class="mini" data-a="retry">もう一度保存する</button></div></div>
 
   <nav role="tablist">
     <button role="tab" id="tab-lookup" aria-selected="true" data-view="lookup">調べる</button>
@@ -285,6 +302,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   <!-- 一覧 -->
   <section id="view-list" hidden>
     <div style="display:grid;gap:12px">
+      <div class="stats" id="stats"></div>
       <div class="tools">
         <input id="q" type="search" placeholder="表現・意味で検索">
         <select id="fk" aria-label="種類で絞り込み">
@@ -326,11 +344,13 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
 <div id="dlg" class="overlay" hidden></div>
 
 <script src="dict.js"></script>
+<script src="phrases.js"></script>
 <script src="gemini.js"></script>
 <script src="sync.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
+  const CLOUD_OK = "word-notebook-cloud-ok";   // 最後にクラウドへ保存できた時刻
   let entries = [];           // {id, text, kind, meaning, pron, example, book, page, note, learned, createdAt, sample}
   let store = null;           // adapter
   let canWrite = true;
@@ -382,7 +402,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   }
 
   // 辞書サイトへのリンク（自動では引かず、確認したいときに開く）
-  function dictLinks(text){
+  function linkList(text){
     const t = String(text || "").trim().replace(/\s+/g, " ");
     if (!t) return "";
     const plus = t.split(" ").map(encodeURIComponent).join("+");
@@ -392,9 +412,9 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
       ["Oxford", "https://www.oxfordlearnersdictionaries.com/search/english/?q=" + q],
       ["Cambridge", "https://dictionary.cambridge.org/search/direct/?datasetsearch=english-japanese&q=" + q]
     ];
-    return `<div class="dicts"><span>辞書で確認</span>` +
-      links.map(([n,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`).join("") + `</div>`;
+    return links.map(([n,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`).join("");
   }
+  function dictLinks(text){ return `<div class="dicts"><span>辞書で確認</span>` + linkList(text) + `</div>`; }
 
   // 入力欄を、書いた量に合わせて縦に広げる（改行もできる）
   function grow(el){ if (!el.getClientRects().length) return; el.style.height = "auto"; el.style.height = (el.scrollHeight + 2) + "px"; }
@@ -422,7 +442,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     setTimeout(() => {
       const s = document.createElement("script");
       s.src = "dict-data.js";
-      s.onload = () => { try { Dict.load(window.DICT_DATA); window.DICT_DATA = null; ok(); } catch (e) { ng(e); } };
+      s.onload = () => { try { Dict.load(window.DICT_DATA); window.DICT_DATA = null; if (window.PHRASES) Dict.loadPhrases(window.PHRASES); ok(); } catch (e) { ng(e); } };
       s.onerror = ng;
       document.head.append(s);
     }, 30);
@@ -462,6 +482,11 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     const e = Dict.ready ? Dict.find(r.lemma) : null;
     return { ...r, kind: KINDS.includes(r.kind) ? r.kind : "単語", pron: (e && e.pron) || r.pron, src: "ai" };
   }
+  // 辞書の意味を記録の形に。文や変化形から品詞の見当がつけば、その品詞の意味を先に入れる
+  function dictRecord(info, ctx, typed, change){
+    const byForm = /名詞|複数形または/.test(change || "") ? "" : /過去|進行|三人称/.test(change || "") ? "動詞" : /比較|最上/.test(change || "") ? "形容詞" : change === "複数形" ? "名詞" : "";
+    return Dict.toRecord(info, null, Dict.guessPos(ctx, info.head, typed) || byForm);
+  }
   function errCopy(c){
     return c === "quota_exceeded" ? "保存できる量の上限に達しました。記録を書き出してから、不要なものを削除してください。" : "登録できませんでした。もう一度お試しください。";
   }
@@ -474,8 +499,8 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
       const d = await resolveWord(text, $("#f-example").value.trim(), $("#f-book").value.trim());
       let r = null, lead = "";
       if (d.status === "ai"){ r = d.r; if (r.lemma.toLowerCase() !== text.toLowerCase()) lead = "「" + r.lemma + "」の形かもしれません。"; }
-      else if (d.status === "found") r = Dict.toRecord(d.entry);
-      else if (d.cands){ r = Dict.toRecord(Dict.find(d.cands[0].lemma)); lead = "「" + d.cands[0].lemma + "」の意味を入れました。"; }
+      else if (d.status === "found") r = dictRecord(d.entry, $("#f-example").value.trim(), text);
+      else if (d.cands){ r = dictRecord(Dict.find(d.cands[0].lemma), $("#f-example").value.trim(), text, d.cands[0].change); lead = "「" + d.cands[0].lemma + "」の意味を入れました。"; }
       if (!r){ msg.textContent = d.warn || "辞書に載っていませんでした。意味を入力してください。"; return; }
       $("#f-meaning").value = r.meaning; setTimeout(growAll, 0);
       if (r.pron) $("#f-pron").value = r.pron;
@@ -520,7 +545,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
         const same = (a, b) => a.toLowerCase() === b.toLowerCase();
         const cands = res.status === "ai"
           ? (same(res.r.lemma, text) ? [] : [{ ...res.r, change: res.r.change === "なし" ? "別の形" : res.r.change }])
-          : (res.cands || []).map(c => ({ ...c, ...Dict.toRecord(Dict.find(c.lemma)), src: "dict" }));
+          : (res.cands || []).map(c => ({ ...c, ...dictRecord(Dict.find(c.lemma), ctx, text, c.change), src: "dict" }));
         if (cands.length){
           cands.forEach(c => { c.existing = entries.find(x => !x.sample && same(x.text || "", c.lemma)); });
           msg.textContent = "";
@@ -533,10 +558,10 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
               if (!r) return;
               msg.textContent = "";
             } else if (res.entry){
-              r = { ...Dict.toRecord(res.entry), src: "dict" };
+              r = { ...dictRecord(res.entry, ctx, text), src: "dict" };
             } else if (res.status === "inflected"){
               const c = cands[0];
-              r = { kind: "単語", meaning: c.lemma + "の" + c.change + "。" + c.meaning, pron: "", note: c.note, src: "dict" };
+              r = { kind: "単語", meaning: c.lemma + "の" + c.change + "\n" + c.meaning, pron: "", note: c.note, src: "dict" };
             } else { toManual(text, ctx, book, page, ""); return; }
           } else {
             r = cands[choice];
@@ -547,12 +572,12 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
             }
             finalText = r.lemma;
           }
-        } else r = res.status === "ai" ? res.r : { ...Dict.toRecord(res.entry), src: "dict" };
+        } else r = res.status === "ai" ? res.r : { ...dictRecord(res.entry, ctx, text), src: "dict" };
         const d = { text: finalText, kind: r.kind, meaning: r.meaning, pron: r.pron, example: ctx, exampleJa: ctx ? (r.ctxJa || "") : "", book, page, note: r.note, src: r.src, learned: false, createdAt: Date.now() };
         const ref = await store.add(d);
         try { localStorage.setItem("word-notebook-lastbook", book); } catch {}
         $("#f-book").value = book;
-        showResult({ id: ref?.id, ...d }, finalText !== text ? "「" + text + "」を「" + finalText + "」に直して登録しました" : "登録しました", !!ref?.id);
+        showResult({ id: ref?.id, ...d, on: r.on }, finalText !== text ? "「" + text + "」を「" + finalText + "」に直して登録しました" : "登録しました", !!ref?.id);
         msg.textContent = res.warn || "";
         $("#l-text").value = ""; $("#l-example").value = ""; $("#l-page").value = "";
       }
@@ -579,10 +604,24 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     $("#l-text").value = ""; $("#l-example").value = ""; $("#l-page").value = "";
     return warn;
   }
+  // 「【名詞】」と「1. 」で始まる行を、見出しと番号に整える。それ以外の意味は書いたとおりに出す
+  function meanHTML(m){
+    const lines = String(m || "").split("\n");
+    if (!lines.some(l => /^【[^】]+】$/.test(l) || /^\d+\. /.test(l))) return `<p class="meaning mean-text">${esc(m)}</p>`;
+    return `<div class="mean">` + lines.filter(l => l.trim()).map(l => {
+      const h = /^【([^】]+)】$/.exec(l), n = /^(\d+)\. (.*)$/.exec(l);
+      return h ? `<div class="pos">${esc(h[1])}</div>` : n ? `<div class="n"><i>${n[1]}</i><span>${esc(n[2])}</span></div>` : `<div>${esc(l)}</div>`;
+    }).join("") + `</div>`;
+  }
+  function flatMean(m){ return String(m || "").split("\n").filter(l => l.trim() && !/^【[^】]+】$/.test(l)).map(l => l.replace(/^\d+\. /, "")).join(" / "); }
+  function speakHTML(e){
+    if (!e.pron && !canSpeak) return "";
+    return `<div class="pron">${esc(e.pron || "")}${canSpeak ? `<button type="button" class="speak" data-act="speak"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/></svg>発音を聞く</button>` : ""}</div>`;
+  }
   function ctxHTML(e){
     if (!e.contexts?.length) return "";
     return `<div class="ctxs"><h3>別の文での意味</h3>` + e.contexts.map(c => `<div class="c">
-      ${c.meaning ? `<p class="meaning">${esc(c.meaning)}</p>` : ""}<p class="ex">${esc(c.example)}</p>${c.exampleJa ? `<p class="exja">${esc(c.exampleJa)}</p>` : ""}
+      ${c.meaning ? meanHTML(c.meaning) : ""}<p class="ex">${esc(c.example)}</p>${c.exampleJa ? `<p class="exja">${esc(c.exampleJa)}</p>` : ""}
       ${c.book ? `<div class="meta"><span>${esc(c.book)}${c.page ? ` · p.${esc(c.page)}` : ""}</span></div>` : ""}</div>`).join("") + `</div>`;
   }
 
@@ -627,7 +666,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
         <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
           <h2 id="dlg-title">直して登録しますか？</h2>
           <p>「${esc(typed)}」は<b>${esc(cands[0].change)}</b>のようです。</p>
-          ${cands.map(c => `<div><span class="expr">${esc(c.lemma)}</span><p class="meaning">${esc(c.meaning)}</p>${c.existing ? `<p class="note">「${esc(c.lemma)}」はすでに登録されています。</p>` : ""}</div>`).join("")}
+          ${cands.map(c => `<div><span class="expr">${esc(c.lemma)}</span>${meanHTML(c.meaning)}${c.existing ? `<p class="note">「${esc(c.lemma)}」はすでに登録されています。</p>` : ""}</div>`).join("")}
           <div class="dlg-actions">
             ${cands.map((c, i) => `<button type="button" class="btn" data-v="${i}">${c.existing ? (cands.length > 1 ? "「" + esc(c.lemma) + "」の" : "") + "登録済みの記録を見る" : "「" + esc(c.lemma) + "」で登録"}</button>`).join("")}
             <button type="button" class="btn ghost" data-v="typed">「${esc(typed)}」のまま登録</button>
@@ -720,22 +759,26 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     });
   }
 
+  function srcName(e){
+    if (e.src === "ai") return "Gemini";
+    if (e.src !== "dict") return "手入力など";
+    return Dict.ready && Dict.find(e.text)?.src === "wiktionary" ? "Wiktionary" : "EJDict";
+  }
   function showResult(e, status, canUndo, ctxAt){
     current = { id: e.id, e, canUndo, ctxAt };
     $("#l-result").innerHTML = `
       <article class="result">
-        <div class="slip-head"><span class="expr">${esc(e.text)}</span><span class="chip">${esc(e.kind)}</span></div>
-        ${(e.pron || canSpeak) ? `<div class="pron">${esc(e.pron || "")}${canSpeak ? `<button type="button" class="mini" data-act="speak">発音を聞く</button>` : ""}</div>` : ""}
-        <p class="meaning" style="font-size:1.05rem">${esc(e.meaning)}</p>
-        ${e.note || e.src === "dict" ? `<p class="note">${esc(e.note)}</p>` : ""}
+        <div class="slip-head"><span class="expr">${esc(e.text)}</span></div>
+        ${speakHTML(e)}
+        ${meanHTML(e.meaning)}
+        <p class="note" data-note${e.note ? "" : " hidden"}>${esc(e.note)}</p>
         ${e.example ? `<p class="ex">${esc(e.example)}</p>` : ""}
         ${e.example && e.exampleJa ? `<p class="exja">${esc(e.exampleJa)}</p>` : ""}
         ${e.book ? `<div class="meta"><span>${esc(e.book)}${e.page ? ` · p.${esc(e.page)}` : ""}</span></div>` : ""}
         ${ctxHTML(e)}
         ${canUndo && e.src === "dict" ? sensePicker(e) : ""}
-        <p class="note">${e.src === "ai" ? "意味と和訳はGeminiが作ったものです。大事な語は辞書で確認できます。" : e.src === "dict" ? "意味は中に入っている辞書（EJDict）のものです。" : "大事な語は辞書で確認できます。"}</p>
-        ${dictLinks(e.text)}
-        <div class="slip-actions"><span class="state">${esc(status)}</span>${e.id && canWrite ? `<button type="button" class="mini" data-act="edit">編集</button>` : ""}${canUndo ? `<button type="button" class="mini" data-act="undo">取り消す</button>` : ""}${ctxAt ? `<button type="button" class="mini" data-act="undo-ctx">文の追加を取り消す</button>` : ""}</div>
+        <div class="actions2"><span class="state">${esc(status)}</span>${e.id && canWrite ? `<button type="button" class="linkbtn" data-act="edit">編集</button>` : ""}${canUndo ? `<button type="button" class="linkbtn" data-act="undo">取り消す</button>` : ""}${ctxAt ? `<button type="button" class="linkbtn" data-act="undo-ctx">文の追加を取り消す</button>` : ""}</div>
+        <div class="src"><span>意味：${srcName(e)}</span>${linkList(e.text)}</div>
       </article>`;
   }
   $("#l-result").addEventListener("click", async ev => {
@@ -759,8 +802,8 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   function sensePicker(e){
     const info = Dict.ready && Dict.find(e.text);
     if (!info || info.senses.length < 2) return "";
-    const on = new Set(Dict.defaultSenses(info));
-    if (Dict.joinSenses([...on]) !== e.meaning) return "";
+    if (!e.on) return "";
+    const on = new Set(e.on.map(i => info.senses[i]));
     return `<details class="senses"><summary>意味を選び直す（全部で${info.senses.length}個）</summary>` +
       info.senses.map((s, i) => `<label class="sense"><input type="checkbox" data-sense="${i}"${on.has(s) ? " checked" : ""}>${s.pos ? `<span class="chip">${esc(s.pos)}</span>` : ""}<span>${esc(s.text)}</span></label>`).join("") + `</details>`;
   }
@@ -770,12 +813,12 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     const picked = [...document.querySelectorAll("#l-result [data-sense]:checked")].map(x => info.senses[+x.dataset.sense]);
     const st = $("#l-result .state");
     if (!picked.length){ ev.target.checked = true; st.textContent = "意味は1つ以上選んでください"; return; }
-    const { meaning, note } = Dict.toRecord(info, picked);
+    const { meaning, note, on } = Dict.toRecord(info, picked);
     try {
       await store.update(current.id, { meaning, note });
-      current.e = { ...current.e, meaning, note };
-      $("#l-result .meaning").textContent = meaning;
-      const n = $("#l-result .note"); if (n) n.textContent = note;
+      current.e = { ...current.e, meaning, note, on };
+      $("#l-result .result > .mean, #l-result .result > .mean-text").outerHTML = meanHTML(meaning);
+      const n = $("#l-result [data-note]"); n.textContent = note; n.hidden = !note;
       st.textContent = "意味を更新しました";
     } catch (e) { st.textContent = errCopy(e?.code); }
   });
@@ -784,7 +827,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     const el = $("#recent"), rows = entries.slice(0, 5);
     if (!rows.length){ el.innerHTML = `<div class="empty">まだ記録がありません。上の欄に、本で出会った単語を入れてみましょう。</div>`; return; }
     el.innerHTML = `<h2>最近の登録</h2>` + rows.map(e => `
-      <div class="rec"><span class="w">${esc(e.text)}</span>${e.pron ? `<span class="pron">${esc(e.pron)}</span>` : ""}<span class="m">${esc(e.meaning)}</span></div>`).join("");
+      <div class="rec"><span class="w">${esc(e.text)}</span>${e.pron ? `<span class="pron">${esc(e.pron)}</span>` : ""}<span class="m">${esc(flatMean(e.meaning))}</span></div>`).join("");
   }
 
   // ---------- 手入力 ----------
@@ -867,8 +910,8 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
           ${e.learned?`<span class="chip ok">覚えた</span>`:""}
           ${e.sample?`<span class="chip sample">例</span>`:""}
         </div>
-        ${(e.pron || canSpeak) ? `<div class="pron">${esc(e.pron || "")}${canSpeak ? `<button class="mini" data-act="speak">発音を聞く</button>` : ""}</div>` : ""}
-        <p class="meaning">${esc(e.meaning)}</p>
+        ${speakHTML(e)}
+        ${meanHTML(e.meaning)}
         ${e.example?`<p class="ex">${esc(e.example)}</p>`:""}
         ${e.example && e.exampleJa ? `<p class="exja">${esc(e.exampleJa)}</p>` : ""}
         ${ctxHTML(e)}
@@ -932,7 +975,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     if (sw.lock === null){
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       sw.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
-      if (sw.lock === "x"){ sw.el.style.transition = "none"; listEl.style.userSelect = "none"; try { listEl.setPointerCapture(ev.pointerId); } catch {} }
+      if (sw.lock === "x"){ sw.wrap.classList.add("moving"); sw.el.style.transition = "none"; listEl.style.userSelect = "none"; try { listEl.setPointerCapture(ev.pointerId); } catch {} }
     }
     if (sw.lock !== "x") return;
     sw.dx = dx;
@@ -959,12 +1002,25 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   }, true);
 
   // ---------- クラウド保存 ----------
-  function cloudState(s, why){
+  function cloudState(s, why, code){
     const b = $("#cloud"), t = new Date();
     b.hidden = !Cloud.conf();
     b.style.color = s === "error" ? "var(--danger)" : "";
     b.textContent = s === "busy" ? "クラウドに保存中…" : s === "ok" ? "クラウドに保存済み " + t.getHours() + ":" + String(t.getMinutes()).padStart(2,"0") : why + "（押すともう一度）";
+    if (s === "ok") try { localStorage.setItem(CLOUD_OK, Date.now()); } catch {}
+    if (s !== "busy") cloudAlert(s === "error" && Cloud.conf(), why, code);
   }
+  // 自分で直さないと再開しない止まり方はすぐに、通信の失敗などは3日続いたら、画面の上で知らせる
+  function cloudAlert(bad, why, code){
+    const el = $("#cloud-alert"); let last = 0;
+    try { last = Number(localStorage.getItem(CLOUD_OK)) || 0; } catch {}
+    const fix = ["token","repo","denied","public","broken"].includes(code), days = last ? Math.floor((Date.now() - last) / 864e5) : 0;
+    el.hidden = !(bad && (fix || days >= 3));
+    if (el.hidden) return;
+    el.querySelector("p").textContent = "クラウドへの保存が止まっています。" + why + (last ? "最後に保存できたのは" + fmtDateTime(last) + "です。" : "") + "記録はこの端末には残っています。";
+    el.querySelector('[data-a="settings"]').hidden = !fix || code === "broken";
+  }
+  $("#cloud-alert").addEventListener("click", ev => { const a = ev.target.dataset.a; if (a === "settings") openSettings(); else if (a === "retry") Cloud.run(); });
   $("#cloud").addEventListener("click", () => Cloud.run());
 
   // ---------- 設定 ----------
@@ -1045,7 +1101,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
           <input id="s-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(Cloud.conf()?.token || "")}">
           <span class="hint">入れておくと、記録が変わるたびに自分のGitHubの非公開の場所へ自動で保存し、同じ設定をした端末どうしで記録が揃います。空にすると止まります。2つの鍵は、この端末の中だけに保存されます。</span>
         </div>
-        <p class="hint">辞書：<a href="https://github.com/kujirahand/EJDict" target="_blank" rel="noopener noreferrer">EJDict</a>（CC0）　発音：<a href="https://github.com/open-dict-data/ipa-dict" target="_blank" rel="noopener noreferrer">ipa-dict</a>（<a href="LICENSE-ipa-dict.txt" target="_blank">MIT</a>）</p>
+        <p class="hint">辞書：<a href="https://github.com/kujirahand/EJDict" target="_blank" rel="noopener noreferrer">EJDict</a>（CC0）　熟語：<a href="https://ja.wiktionary.org/" target="_blank" rel="noopener noreferrer">日本語版</a>・<a href="https://en.wiktionary.org/" target="_blank" rel="noopener noreferrer">英語版Wiktionary</a>から抜き出して整えたもの（<a href="LICENSE-phrases.txt" target="_blank">CC BY-SA 4.0</a>）　発音：<a href="https://github.com/open-dict-data/ipa-dict" target="_blank" rel="noopener noreferrer">ipa-dict</a>（<a href="LICENSE-ipa-dict.txt" target="_blank">MIT</a>）</p>
         <p class="hint" id="s-msg" aria-live="polite"></p>
         <div class="dlg-actions">
           <button class="btn" type="submit" id="s-save">保存</button>
@@ -1231,7 +1287,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     if (!e){ idx++; return renderCard(); }
     prog.textContent = `${idx+1} / ${deck.length}`;
     card.innerHTML = `<span class="expr">${esc(e.text)}</span><span class="chip">${esc(e.kind)}</span>` +
-      (revealed ? `<div class="answer">${e.pron?`<div class="pron">${esc(e.pron)}</div>`:""}<p class="meaning" style="font-weight:500">${esc(e.meaning)}</p>${e.example?`<p class="ex" style="text-align:left">${esc(e.example)}</p>`:""}${e.example && e.exampleJa ? `<p class="exja" style="text-align:left">${esc(e.exampleJa)}</p>` : ""}${ctxHTML(e)}${e.book?`<p class="meta" style="justify-content:center">${esc(e.book)}${e.page?` · p.${esc(e.page)}`:""}</p>`:""}</div>`
+      (revealed ? `<div class="answer">${e.pron?`<div class="pron">${esc(e.pron)}</div>`:""}${meanHTML(e.meaning)}${e.example?`<p class="ex" style="text-align:left">${esc(e.example)}</p>`:""}${e.example && e.exampleJa ? `<p class="exja" style="text-align:left">${esc(e.exampleJa)}</p>` : ""}${ctxHTML(e)}${e.book?`<p class="meta" style="justify-content:center">${esc(e.book)}${e.page?` · p.${esc(e.page)}`:""}</p>`:""}</div>`
                 : `<p class="sub">意味を思い出してから、答えを見てください</p>`);
     if (!revealed){
       acts.innerHTML = `<button class="btn" id="reveal">答えを見る</button>`;

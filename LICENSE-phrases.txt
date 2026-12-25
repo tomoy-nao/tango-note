@@ -1,0 +1,11 @@
+phrases.js（熟語データ）について
+
+出典:
+  ウィクショナリー日本語版  https://ja.wiktionary.org/  （kaikki.org の抽出データ https://kaikki.org/jawiktionary/ を利用）
+  Wiktionary 英語版          https://en.wiktionary.org/
+著作者: 各記事の執筆者（各記事の「履歴」のページに記載されています。例: https://ja.wiktionary.org/wiki/give_up?action=history）
+ライセンス: クリエイティブ・コモンズ 表示-継承 4.0 国際 (CC BY-SA 4.0)
+  https://creativecommons.org/licenses/by-sa/4.0/deed.ja
+変更点: 2語以上の英語の見出しと日本語の意味だけを取り出し、書式を整え、2つの版の意味を1つにまとめました。
+
+phrases.js は、同じ CC BY-SA 4.0 のもとで利用できます。このライセンスの対象は phrases.js だけです。
