@@ -194,21 +194,137 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
 .card .mean{text-align:left;justify-self:center}
 .progress{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:no-preference){.card,.result{animation:in .25s ease-out}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
+
+/* ===== 続けやすくするための見た目（動きの考え方は motion-primitives (MIT) を参考に、書き直したもの） ===== */
+/* 余白は 4・8・12・16・24・32・48 だけを使う。近いものほど関係が深い */
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--bar:64px;--ease:cubic-bezier(.2,.8,.2,1)}
+.wrap{max-width:640px;gap:var(--s5);padding-top:calc(var(--s3) + env(safe-area-inset-top,0px));padding-bottom:calc(var(--bar) + var(--s6) + env(safe-area-inset-bottom,0px))}
+header{flex-direction:row;align-items:center;gap:var(--s3)}
+header h1{font-size:.95rem}
+.iconbtn{margin-left:auto;width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;background:none;border:0;color:var(--muted);cursor:pointer;border-radius:50%}
+.btn{min-height:48px;border-radius:8px}
+.btn.soft{background:var(--sheet);color:var(--accent);border-color:var(--rule)}
+.linkbtn{min-height:44px}
+#to-add{justify-self:center}
+
+/* 下のタブ: 親指の届く場所に。選択中の印は横へすべる */
+nav.bar{position:fixed;z-index:10;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--paper);border:0;border-top:1px solid var(--rule);padding:0 max(var(--s4),calc(50vw - 260px)) env(safe-area-inset-bottom,0px)}
+nav.bar button{height:var(--bar);border:0;padding:0;display:grid;justify-items:center;align-content:center;gap:2px;font-size:.72rem;position:relative;transition:color .2s}
+nav.bar button[aria-selected="true"]{color:var(--accent);border:0;font-weight:700}
+nav.bar .pill{position:absolute;top:-1px;left:max(var(--s4),calc(50vw - 260px));width:calc((100% - 2*max(var(--s4),calc(50vw - 260px)))/3);height:2px;transform:translateX(calc(var(--i,0)*100%));transition:transform .32s var(--ease)}
+nav.bar .pill::after{content:"";display:block;width:40px;height:2px;margin:auto;background:var(--accent)}
+@media (pointer:coarse){body:has(input:not([type=radio],[type=checkbox]):focus,textarea:focus) nav.bar{display:none}}
+
+/* 調べる */
+.search{grid-template-columns:1fr}
+.search{gap:0}.search .btn{margin-top:var(--s3)}
+#l-book,#l-books{grid-column:1/-1;min-width:0}
+#l-book:not(:placeholder-shown){font-family:var(--f-en);font-style:italic}
+#l-books{margin:0;padding:0}
+#l-text{min-height:60px;border-radius:8px}
+#l-text::placeholder{font-family:var(--f-ja);font-size:1.05rem}
+.more{display:grid;grid-template-rows:0fr;margin-top:0;opacity:0;visibility:hidden;transition:grid-template-rows .28s var(--ease),opacity .2s,margin .28s var(--ease)}
+.has .more{grid-template-rows:1fr;margin-top:var(--s2);opacity:1;visibility:visible}
+.more-in{overflow:hidden;min-height:0;display:grid;grid-template-columns:1fr 72px;gap:var(--s2);align-items:start}
+.more textarea{min-height:48px;border-radius:8px}
+.more input{min-height:48px;border-radius:8px}
+#l-example::placeholder{font-family:var(--f-ja);font-style:normal;font-size:.82rem}
+#view-lookup>div{gap:var(--s4)!important}
+#l-msg:empty,#l-result:empty,#today:empty{display:none}
+.today{display:flex;align-items:center;gap:var(--s4);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:var(--s4) 0}
+.today p{margin:0;min-width:0;flex:1;display:grid;gap:2px}
+.today p span{font-family:var(--f-en);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today .btn{flex:none}
+.today.done{color:var(--muted);font-size:.9rem;padding:var(--s3) 0}.today.done p{display:block}
+.recent h2{margin-top:var(--s2)}
+
+/* 単語帳 */
+#view-list>div{gap:var(--s4)!important}
+#q{min-height:48px;border-radius:8px}
+.chipsbar{display:flex;gap:var(--s2);overflow-x:auto;margin:0 calc(var(--s4)*-1);padding:0 var(--s4);scrollbar-width:none}
+.chipsbar:empty{display:none}.chipsbar::-webkit-scrollbar{display:none}
+.fchip{flex:none;min-height:44px;padding:0 var(--s4);border:1px solid var(--rule);border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:.88rem;cursor:pointer;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fchip i{font-style:normal;color:var(--muted);font-size:.8em}
+.fchip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.listhead{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.stats{display:block;font-family:var(--f-ja);font-size:.82rem}.stats b{font-weight:700}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,64px);border:1px solid var(--rule);border-radius:8px;flex:none}
+.seg button{position:relative;height:42px;background:none;border:0;font:inherit;font-size:.82rem;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.seg .pill{position:absolute;inset:3px auto 3px 3px;width:58px;background:var(--sheet);border-radius:6px;box-shadow:0 0 0 1px var(--rule);transform:translateX(calc(var(--i,0)*64px));transition:transform .32s var(--ease)}
+.slip .slip-head{min-height:52px;padding:var(--s2) 0}
+.disc{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s var(--ease),opacity .2s}
+.disc>*{overflow:hidden;min-height:0}
+.slip{gap:0}
+.slip .slip-body{padding-bottom:0}
+.slip-head[aria-expanded="true"]+.disc,.card.open .disc{grid-template-rows:1fr;opacity:1}
+.slip-head[aria-expanded="true"]+.disc .slip-body{padding-bottom:var(--s4)}
+.slip .slip-head::after{transition:transform .28s var(--ease)}
+.slip-actions .mini{min-height:40px;padding:0 var(--s4)}
+#collapse-all{position:fixed;z-index:9;right:var(--s4);bottom:calc(var(--bar) + var(--s3) + env(safe-area-inset-bottom,0px));min-height:44px;padding:0 var(--s4);border-radius:999px;background:var(--sheet);box-shadow:0 2px 10px rgba(20,30,30,.14)}
+.foot{margin-top:var(--s4)}
+.snack{position:fixed;left:0;right:0;bottom:calc(var(--bar) + var(--s4) + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font-size:.85rem;color:var(--done);pointer-events:none}
+
+/* 見返す: 1画面に1語。操作は下に固定 */
+.rv{display:flex;flex-direction:column;gap:var(--s3);min-height:calc(100dvh - var(--bar) - 44px - var(--s3) - var(--s5) - var(--s5) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#view-review{margin-bottom:calc(var(--s2)*-1)}
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--s1)}
+.steps i{height:4px;border-radius:2px;background:var(--rule);transition:background .3s}
+.steps .on{background:var(--accent)}.steps .now{background:var(--muted)}
+.rv .progress{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-family:var(--f-ja)}
+.rv .card{flex:1;justify-content:center;align-items:stretch;text-align:left;gap:0;padding:var(--s5);cursor:pointer;touch-action:pan-y;animation:none;transition:transform .16s ease-in,opacity .16s;user-select:none;-webkit-user-select:none;overflow:hidden}
+.rv .card.open,.rv .card.plain{cursor:default}
+.rv .card.drag{transition:none}
+.front{display:grid;gap:var(--s4)}
+.rv .card .expr{font-size:2.2rem;justify-self:start}
+.front .ex{border:0;padding:0;font-size:1.2rem;line-height:1.6;color:var(--ink)}
+.front mark{color:inherit;background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker) 92%,transparent 92%)}
+.from{margin:0;font-size:.8rem;color:var(--muted)}
+.back{display:grid;gap:var(--s2)}
+.card.open .back{border-top:1px solid var(--rule);margin-top:var(--s5);padding-top:var(--s4)}
+.rv .card .pron{justify-content:flex-start}
+.rv .back>.mean,.rv .back>.meaning{font-size:1.25rem;justify-self:start}
+.rv .back .exja{padding:0}
+.rv-actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--s3)}
+.rv-actions:empty{display:none}
+.rv-actions .btn{min-height:56px;font-size:1rem}
+.big{font-size:1.25rem;font-weight:700;margin:0 0 var(--s4)}
+.sum{list-style:none;margin:0 0 var(--s4);padding:0}
+.sum li{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--rule);padding:var(--s3) 0}
+.sum span{font-family:var(--f-en);font-size:1.15rem}.sum em{font-style:normal;font-size:.82rem;color:var(--muted)}.sum .ok{color:var(--done)}
+@media (prefers-reduced-motion:no-preference){.rv .card.enter{animation:cardin .28s var(--ease)}@keyframes cardin{from{transform:translateX(28px);opacity:0}}}
+@media (prefers-reduced-motion:reduce){.disc,.more,.pill,.steps i,.rv .card,.slip .slip-head::after{transition:none!important}}
+
+/* 広い画面: タブは左、単語帳は一覧と詳細を並べる */
+#detail:empty{display:none}
+@media (min-width:900px){
+  body{padding-left:96px}
+  .wrap{padding-bottom:var(--s7)}
+  .wrap:has(#view-list:not([hidden])){max-width:1040px}
+  nav.bar{top:0;right:auto;width:96px;padding:var(--s7) 0;grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;border-top:0;border-right:1px solid var(--rule)}
+  nav.bar button{height:72px}
+  nav.bar .pill{top:var(--s7);left:auto;right:-1px;width:2px;height:72px;transform:translateY(calc(var(--i,0)*100%))}
+  nav.bar .pill::after{width:2px;height:40px;margin:16px 0}
+  .rv{min-height:min(640px,calc(100dvh - 140px))}
+  .snack{bottom:var(--s5)}
+  .panes{display:grid;grid-template-columns:minmax(260px,2fr) 3fr;gap:var(--s6);align-items:start}
+  #detail{position:sticky;top:var(--s5)}
+  #detail article{display:grid;gap:var(--s3);background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:var(--s5)}
+  #detail h2{margin:0;font-size:1.9rem;justify-self:start;padding:0;background:none}
+  #detail .meaning,#detail .mean{font-size:1.15rem}
+  .list .disc{display:none}.slip .slip-head::after{display:none}
+  .picked .slip-head{box-shadow:inset 2px 0 var(--accent);padding-left:var(--s3)}
+  #collapse-all{display:none}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>読書の単語ノート</h1>
+    <button type="button" class="iconbtn" id="open-settings" aria-label="設定"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   </header>
   <div class="alert" id="cloud-alert" role="alert" hidden><p></p><div><button type="button" class="mini" data-a="settings">設定を開く</button><button type="button" class="mini" data-a="retry">もう一度保存する</button></div></div>
-
-  <nav role="tablist">
-    <button role="tab" id="tab-lookup" aria-selected="true" data-view="lookup">調べる</button>
-    <button role="tab" id="tab-list" aria-selected="false" data-view="list">一覧</button>
-    <button role="tab" id="tab-review" aria-selected="false" data-view="review">復習</button>
-    <button role="tab" id="tab-add" aria-selected="false" data-view="add">手入力</button>
-  </nav>
 
   <div class="notice" id="status" hidden></div>
 
@@ -216,34 +332,26 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   <section id="view-lookup">
     <div style="display:grid;gap:12px">
       <form id="lform" class="search" autocomplete="off">
-        <input id="l-text" type="text" required placeholder="調べたい単語・イディオム" aria-label="調べたい英語の表現" autocapitalize="none" spellcheck="false">
+        <input id="l-text" type="text" required placeholder="調べたい単語・熟語" aria-label="調べたい英語の表現" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+        <div class="more"><div class="more-in">
+          <textarea id="l-example" class="grow" rows="1" placeholder="出てきた文（任意）" aria-label="本の中の文"></textarea>
+          <input id="l-page" inputmode="numeric" placeholder="p." aria-label="ページ">
+          <input id="l-book" placeholder="本のタイトル（任意）" aria-label="本のタイトル">
+          <div class="chipsbar" id="l-books" role="group" aria-label="前に使った本から選ぶ"></div>
+        </div></div>
         <button class="btn" type="submit" id="l-go">調べて登録</button>
       </form>
-      <details class="ctx" id="ctx">
-        <summary id="ctx-sum">本・文脈を添える（任意）</summary>
-        <div class="field">
-          <label for="l-example">本の中の文</label>
-          <textarea id="l-example" placeholder="出てきた一文"></textarea>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="l-book">本のタイトル</label>
-            <input id="l-book" list="books" placeholder="読んでいる本">
-          </div>
-          <div class="field">
-            <label for="l-page">ページ</label>
-            <input id="l-page" inputmode="numeric" placeholder="p.">
-          </div>
-        </div>
-      </details>
       <div class="hint" id="l-msg" aria-live="polite"></div>
       <div id="l-result"></div>
+      <div id="today"></div>
       <div class="recent" id="recent"></div>
+      <button type="button" class="linkbtn" id="to-add">辞書を使わず、自分で意味を書く</button>
     </div>
   </section>
 
   <!-- 手入力 -->
   <section id="view-add" hidden>
+    <button type="button" class="linkbtn" id="add-back">調べる画面にもどる</button>
     <form id="form" autocomplete="off">
       <div class="field">
         <label for="f-text">英語の表現</label>
@@ -302,45 +410,39 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   <!-- 一覧 -->
   <section id="view-list" hidden>
     <div style="display:grid;gap:12px">
-      <div class="stats" id="stats"></div>
-      <div class="tools">
-        <input id="q" type="search" placeholder="表現・意味で検索">
-        <select id="fk" aria-label="種類で絞り込み">
-          <option value="">すべての種類</option><option>単語</option><option>イディオム</option><option>熟語</option>
-        </select>
-        <select id="fs" aria-label="状態で絞り込み">
-          <option value="">すべて</option><option value="todo">まだ覚えていない</option><option value="done">覚えた</option>
-        </select>
+      <input id="q" type="search" placeholder="表現・意味で探す" aria-label="表現・意味で探す">
+      <div class="chipsbar" id="bookchips" role="group" aria-label="本で絞り込み"></div>
+      <div class="listhead">
+        <div class="stats" id="stats"></div>
+        <div class="seg" id="seg" role="group" aria-label="状態で絞り込み"><span class="pill" aria-hidden="true"></span><button type="button" data-s="" aria-pressed="true">すべて</button><button type="button" data-s="todo" aria-pressed="false">まだ</button><button type="button" data-s="done" aria-pressed="false">覚えた</button></div>
       </div>
-      <select id="fb" aria-label="本で絞り込み"><option value="">すべての本</option></select>
+      <select id="fk" hidden><option value=""></option></select><select id="fs" hidden><option value=""></option><option value="todo"></option><option value="done"></option></select><select id="fb" hidden><option value=""></option></select>
       <button type="button" class="mini" id="collapse-all" hidden>すべて閉じる</button>
-      <div class="list" id="list"></div>
+      <div class="panes"><div class="list" id="list"></div><aside id="detail" aria-live="polite"></aside></div>
+      <div class="foot"><div class="foot-links"><button type="button" class="linkbtn" id="export-csv">記録を書き出す</button><button type="button" class="linkbtn" id="import-csv">CSVを取り込む</button></div>
+      <button type="button" class="linkbtn" id="cloud" hidden></button></div>
     </div>
   </section>
 
   <!-- 復習 -->
   <section id="view-review" hidden>
-    <div style="display:grid;gap:12px">
+    <div class="rv">
+      <div class="steps" id="steps" aria-hidden="true"></div>
+      <div class="progress" id="progress" aria-live="polite"></div>
       <div class="card" id="card"></div>
-      <div class="progress" id="progress"></div>
-      <div class="actions" style="justify-content:center" id="review-actions"></div>
+      <div class="rv-actions" id="review-actions"></div>
     </div>
   </section>
 
-  <!-- 設定・書き出し（画面の下に小さく添える） -->
-  <footer class="foot">
-    <div class="foot-links">
-      <button type="button" class="linkbtn" id="open-settings">設定</button>
-      <span aria-hidden="true">·</span>
-      <button type="button" class="linkbtn" id="export-csv">記録を書き出す</button>
-      <span aria-hidden="true">·</span>
-      <button type="button" class="linkbtn" id="import-csv">CSVを取り込む</button>
-    </div>
-    <button type="button" class="linkbtn" id="cloud" hidden></button>
-    <p class="hint" id="foot-msg" aria-live="polite"></p>
-  </footer>
+
 </div>
 
+<p class="snack" id="foot-msg" aria-live="polite"></p>
+<nav class="bar" role="tablist" aria-label="画面の切り替え"><span class="pill" aria-hidden="true"></span>
+  <button role="tab" id="tab-lookup" aria-selected="true" data-view="lookup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>調べる</span></button>
+  <button role="tab" id="tab-list" aria-selected="false" data-view="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6"/></svg><span>単語帳</span></button>
+  <button role="tab" id="tab-review" aria-selected="false" data-view="review"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></svg><span>見返す</span></button>
+</nav>
 <div id="dlg" class="overlay" hidden></div>
 
 <script src="dict.js"></script>
@@ -358,7 +460,10 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   const expanded = new Set(); // 一覧で説明を開いている記録のid
   let current = null;         // last lookup result shown on the home screen
   let view = "lookup";
-  let deck = [], idx = 0, revealed = false;
+  const SET = 5;              // 1回に見返す数
+  let ses = null;             // 見返しの途中経過 { ids, i, open, log:[{id, prev, got}] }
+  const wide = matchMedia("(min-width:900px)");
+  let picked = null;          // 広い画面で、右に出している記録
   const SETTINGS_DEFAULT = { sort: "new", gapMin: 2, stars: false, star1: 1, star2: 3, star3: 6 };
   let settings = { ...SETTINGS_DEFAULT };
   const canSpeak = "speechSynthesis" in window;
@@ -453,10 +558,12 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
   function setView(v){
     view = v;
-    document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.view===v));
+    const tab = v === "add" ? "lookup" : v;
+    document.querySelectorAll("nav button").forEach((b, i) => { const on = b.dataset.view === tab; b.setAttribute("aria-selected", on); if (on) $("nav.bar").style.setProperty("--i", i); });
+    window.scrollTo(0, 0);
     ["lookup","add","list","review"].forEach(k => $("#view-"+k).hidden = k!==v);
-    if (v==="review") startReview();
     render();
+    if (v==="review"){ if (!ses || ses.i >= ses.ids.length) startReview(); renderCard(); }
     growAll();
   }
 
@@ -513,9 +620,16 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   });
 
   // ---------- 調べる（最初の画面） ----------
-  let lastBook = ""; try { lastBook = localStorage.getItem("word-notebook-lastbook") || ""; } catch {}
-  $("#f-book").value = lastBook; $("#l-book").value = lastBook;
-  function updateSum(){ const b = $("#l-book").value.trim(); $("#ctx-sum").textContent = "本・文脈を添える（任意）" + (b ? "　" + b : ""); }
+  // 本は自動では選ばない。前に使った本を候補として出し、押したときだけ付ける（もう一度押すと外れる）
+  function updateSum(){
+    const v = $("#l-book").value.trim(), books = [...new Set(entries.map(e => e.book).filter(Boolean))].slice(0, 6);
+    $("#l-books").innerHTML = books.map(b => `<button type="button" class="fchip" data-b="${esc(b)}" aria-pressed="${b === v}">${esc(b)}</button>`).join("");
+  }
+  $("#l-books").addEventListener("click", ev => { const b = ev.target.closest("[data-b]"); if (!b) return; const i = $("#l-book"); i.value = i.value.trim() === b.dataset.b ? "" : b.dataset.b; const x = $("#l-books").scrollLeft; updateSum(); $("#l-books").scrollLeft = x; });
+  const more = () => $("#lform").classList.toggle("has", !!($("#l-text").value.trim() || $("#l-example").value.trim()));
+  ["#l-text","#l-example"].forEach(x => $(x).addEventListener("input", more));
+  $("#to-add").addEventListener("click", () => setView("add"));
+  $("#add-back").addEventListener("click", () => setView("lookup"));
   $("#l-book").addEventListener("input", updateSum); updateSum();
 
   $("#lform").addEventListener("submit", async ev => {
@@ -575,16 +689,15 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
         } else r = res.status === "ai" ? res.r : { ...dictRecord(res.entry, ctx, text), src: "dict" };
         const d = { text: finalText, kind: r.kind, meaning: r.meaning, pron: r.pron, example: ctx, exampleJa: ctx ? (r.ctxJa || "") : "", book, page, note: r.note, src: r.src, learned: false, createdAt: Date.now() };
         const ref = await store.add(d);
-        try { localStorage.setItem("word-notebook-lastbook", book); } catch {}
-        $("#f-book").value = book;
+        
         showResult({ id: ref?.id, ...d, on: r.on }, finalText !== text ? "「" + text + "」を「" + finalText + "」に直して登録しました" : "登録しました", !!ref?.id);
         msg.textContent = res.warn || "";
-        $("#l-text").value = ""; $("#l-example").value = ""; $("#l-page").value = "";
+        $("#l-text").value = ""; $("#l-example").value = ""; $("#l-page").value = ""; $("#l-book").value = ""; updateSum();
       }
       $("#l-text").focus();
     } catch (e) {
       msg.textContent = errCopy(e?.code);
-    } finally { btn.disabled = false; }
+    } finally { btn.disabled = false; more(); }
   });
 
   // 登録済みの語を調べたとき。新しい文が添えてあれば、その文での意味と和訳を記録に足す
@@ -599,9 +712,9 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     const c = { example: ctx, exampleJa: ai?.ctxJa || "", meaning: ai?.meaning || "", book, page, at: Date.now() };
     const contexts = [...(entries.find(x => x.id === e.id)?.contexts || e.contexts || []), c];
     await store.update(e.id, { contexts });
-    try { localStorage.setItem("word-notebook-lastbook", book); } catch {}
+    
     showResult({ ...e, contexts }, status + "。新しい文を追加しました", false, c.at);
-    $("#l-text").value = ""; $("#l-example").value = ""; $("#l-page").value = "";
+    $("#l-text").value = ""; $("#l-example").value = ""; $("#l-page").value = ""; $("#l-book").value = ""; updateSum();
     return warn;
   }
   // 「【名詞】」と「1. 」で始まる行を、見出しと番号に整える。それ以外の意味は書いたとおりに出す
@@ -824,7 +937,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   });
 
   function renderRecent(){
-    const el = $("#recent"), rows = entries.slice(0, 5);
+    const el = $("#recent"), rows = entries.slice(0, 3);
     if (!rows.length){ el.innerHTML = `<div class="empty">まだ記録がありません。上の欄に、本で出会った単語を入れてみましょう。</div>`; return; }
     el.innerHTML = `<h2>最近の登録</h2>` + rows.map(e => `
       <div class="rec"><span class="w">${esc(e.text)}</span>${e.pron ? `<span class="pron">${esc(e.pron)}</span>` : ""}<span class="m">${esc(flatMean(e.meaning))}</span></div>`).join("");
@@ -851,9 +964,8 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     $("#save").disabled = true;
     try {
       await store.add(d);
-      try { localStorage.setItem("word-notebook-lastbook", d.book); } catch {}
-      $("#l-book").value = d.book; updateSum();
-      ["#f-text","#f-meaning","#f-pron","#f-example","#f-examplejp","#f-page","#f-note"].forEach(s => $(s).value = "");
+      
+      ["#f-text","#f-meaning","#f-pron","#f-example","#f-examplejp","#f-book","#f-page","#f-note"].forEach(s => $(s).value = "");
       $("#k-word").checked = true; growAll();
       $("#lookup-msg").textContent = "";
       flash("「" + d.text + "」を記録しました");
@@ -875,36 +987,19 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
   function render(){
     const total = entries.length, done = entries.filter(e=>e.learned).length;
     const books = [...new Set(entries.map(e=>e.book).filter(Boolean))];
-    $("#stats").innerHTML = `<span>記録 <b>${total}</b></span><span>覚えた <b>${done}</b></span><span>本 <b>${books.length}</b></span>`;
+    $("#stats").innerHTML = `<b>${total}</b>語　うち覚えた <b>${done}</b>`;
+    const bv = $("#fb").value;
+    $("#bookchips").innerHTML = books.length ? [["","すべての本"], ...books.map(b => [b, b])].map(([v, l]) => `<button type="button" class="fchip" data-b="${esc(v)}" aria-pressed="${v === bv}">${esc(l)}${v ? ` <i>${entries.filter(e => e.book === v).length}</i>` : ""}</button>`).join("") : "";
     $("#books").innerHTML = books.map(b=>`<option value="${esc(b)}">`).join("");
     const fb = $("#fb"), cur = fb.value;
-    fb.innerHTML = `<option value="">すべての本</option>` + books.map(b=>`<option${b===cur?" selected":""}>${esc(b)}</option>`).join("");
-    fb.hidden = books.length < 2;
+    fb.innerHTML = `<option value="">すべての本</option>` + books.map(b=>`<option value="${esc(b)}"${b===cur?" selected":""}>${esc(b)}</option>`).join("");
     $("#save").disabled = !store || !canWrite;
-    renderRecent();
+    renderRecent(); renderToday(); updateSum();
+    if (view==="review" && (!ses || !ses.ids.length)){ ses = null; renderCard(); }
     renderList();
-    if (view==="review") renderCard();
   }
 
-  function renderList(){
-    const q = $("#q").value.trim().toLowerCase(), k = $("#fk").value, s = $("#fs").value, b = $("#fb").value;
-    const shown = entries.filter(e =>
-      (!q || [e.text,e.meaning,e.example,e.note,...(e.contexts||[]).flatMap(c => [c.meaning,c.example])].some(x => (x||"").toLowerCase().includes(q))) &&
-      (!k || e.kind===k) && (!b || e.book===b) &&
-      (!s || (s==="done" ? e.learned : !e.learned)));
-    sortEntries(shown);
-    const el = $("#list");
-    $("#collapse-all").hidden = !entries.some(e => expanded.has(e.id));
-    if (!entries.length){ el.innerHTML = `<div class="empty">まだ記録がありません。「調べる」タブから、本で出会った単語を調べてみましょう。</div>`; return; }
-    if (!shown.length){ el.innerHTML = `<div class="empty">条件に合う記録がありません。</div>`; return; }
-    el.innerHTML = shown.map(e => `
-      <div class="swipe${pendingDelete===e.id?" open":""}" data-id="${esc(e.id)}">
-      <button type="button" class="reveal-del" data-act="confirm" tabindex="${pendingDelete===e.id?0:-1}">削除する</button>
-      <article class="slip${e.learned?" learned":""}">
-        <div class="slip-head" role="button" tabindex="0" aria-expanded="${expanded.has(e.id)}">
-          <span class="expr">${esc(e.text)}</span>${starHTML(e)}
-        </div>
-        <div class="slip-body"${expanded.has(e.id) ? "" : " hidden"}>
+  function entryBody(e){ return `
         <div class="chips">
           <span class="chip">${esc(e.kind)}</span>
           ${e.learned?`<span class="chip ok">覚えた</span>`:""}
@@ -923,15 +1018,48 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
           <button class="mini" data-act="edit">編集</button>
           <button class="mini" data-act="delete">削除</button>
         </div>`:""}
+`; }
+  function renderDetail(shown){
+    const el = $("#detail"); if (!wide.matches){ el.innerHTML = ""; return; }
+    const e = shown.find(x => x.id === picked) || shown[0]; picked = e ? e.id : null;
+    el.innerHTML = e ? `<article data-id="${esc(e.id)}"><h2 class="expr">${esc(e.text)}</h2>${entryBody(e)}</article>` : "";
+    document.querySelectorAll("#list .swipe").forEach(x => x.classList.toggle("picked", x.dataset.id === picked));
+  }
+  wide.addEventListener("change", () => renderList());
+  $("#bookchips").addEventListener("click", ev => { const b = ev.target.closest("[data-b]"); if (!b) return; $("#fb").value = b.dataset.b; document.querySelectorAll("#bookchips button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderList(); });
+  $("#seg").addEventListener("click", ev => { const b = ev.target.closest("[data-s]"); if (!b) return; $("#fs").value = b.dataset.s; [...$("#seg").querySelectorAll("button")].forEach((x, i) => { x.setAttribute("aria-pressed", x === b); if (x === b) $("#seg").style.setProperty("--i", i); }); renderList(); });
+  function renderList(){
+    const q = $("#q").value.trim().toLowerCase(), k = $("#fk").value, s = $("#fs").value, b = $("#fb").value;
+    const shown = entries.filter(e =>
+      (!q || [e.text,e.meaning,e.example,e.note,...(e.contexts||[]).flatMap(c => [c.meaning,c.example])].some(x => (x||"").toLowerCase().includes(q))) &&
+      (!k || e.kind===k) && (!b || e.book===b) &&
+      (!s || (s==="done" ? e.learned : !e.learned)));
+    sortEntries(shown);
+    const el = $("#list");
+    $("#collapse-all").hidden = !entries.some(e => expanded.has(e.id));
+    if (!entries.length){ $("#detail").innerHTML = ""; el.innerHTML = `<div class="empty">まだ記録がありません。「調べる」タブから、本で出会った単語を調べてみましょう。</div>`; return; }
+    if (!shown.length){ $("#detail").innerHTML = ""; el.innerHTML = `<div class="empty">条件に合う記録がありません。</div>`; return; }
+    el.innerHTML = shown.map(e => `
+      <div class="swipe${pendingDelete===e.id?" open":""}" data-id="${esc(e.id)}">
+      <button type="button" class="reveal-del" data-act="confirm" tabindex="${pendingDelete===e.id?0:-1}">削除する</button>
+      <article class="slip${e.learned?" learned":""}">
+        <div class="slip-head" role="button" tabindex="0" aria-expanded="${!wide.matches && expanded.has(e.id)}">
+          <span class="expr">${esc(e.text)}</span>${starHTML(e)}
         </div>
+        <div class="disc"${expanded.has(e.id) ? "" : " inert"}><div class="slip-body">${entryBody(e)}</div></div>
       </article></div>`).join("");
+    renderDetail(shown);
   }
 
   $("#collapse-all").addEventListener("click", () => { expanded.clear(); renderList(); });
+  // 開け閉めは、その行だけを動かす（作り直すと動きが途切れるため）
   function toggleOpen(head){
-    const id = head.closest("[data-id]").dataset.id;
-    if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
-    renderList();
+    const row = head.closest("[data-id]"), id = row.dataset.id;
+    if (wide.matches){ picked = id; renderList(); return id; }
+    const on = !expanded.has(id);
+    if (on) expanded.add(id); else expanded.delete(id);
+    head.setAttribute("aria-expanded", on); row.querySelector(".disc").inert = !on;
+    $("#collapse-all").hidden = !entries.some(e => expanded.has(e.id));
     return id;
   }
   $("#list").addEventListener("keydown", ev => {
@@ -942,7 +1070,9 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     const again = document.querySelector('[data-id="' + CSS.escape(id) + '"] .slip-head');
     if (again) again.focus();
   });
-  $("#list").addEventListener("click", async ev => {
+  $("#detail").addEventListener("click", ev => onEntry(ev));
+  $("#list").addEventListener("click", ev => onEntry(ev));
+  async function onEntry(ev){
     const head = ev.target.closest(".slip-head");
     if (head && !ev.target.closest("button,a")){ toggleOpen(head); return; }
     const btn = ev.target.closest("button[data-act]"); if (!btn) return;
@@ -958,7 +1088,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
       if (act==="toggle") await store.update(id, {learned: !e.learned});
       if (act==="confirm"){ pendingDelete = null; await store.remove(id); }
     } catch { showStatus("変更を保存できませんでした。もう一度お試しください。"); btn.disabled = false; }
-  });
+  }
 
   // 左にスライドすると「削除する」が出る（マウスのドラッグでも同じ）
   const REV = 96;
@@ -1138,10 +1268,10 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
 
   // ---------- 書き出し（CSV） ----------
   function toCSV(rows){
-    const cols = [["text","英語の表現"],["kind","種類"],["meaning","意味"],["pron","発音"],["example","本の中の文"],["exampleJa","和訳"],["book","本"],["page","ページ"],["note","メモ"],["learned","覚えた"],["lookupCount","再検索回数"],["lastLookedUpAt","最後に数えた再検索"],["createdAt","登録日時"],["contexts","別の文（データ）"]];
+    const cols = [["text","英語の表現"],["kind","種類"],["meaning","意味"],["pron","発音"],["example","本の中の文"],["exampleJa","和訳"],["book","本"],["page","ページ"],["note","メモ"],["learned","覚えた"],["lookupCount","再検索回数"],["lastLookedUpAt","最後に数えた再検索"],["reviewedAt","最後に見返した日時"],["createdAt","登録日時"],["contexts","別の文（データ）"]];
     const cell = v => { const t = String(v ?? ""); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const val = (e, k) => k === "learned" ? (e.learned ? "はい" : "いいえ")
-      : (k === "createdAt" || k === "lastLookedUpAt") ? (e[k] ? fmtDateTime(e[k]) : "")
+      : (k === "createdAt" || k === "reviewedAt" || k === "lastLookedUpAt") ? (e[k] ? fmtDateTime(e[k]) : "")
       : k === "contexts" ? (e.contexts?.length ? JSON.stringify(e.contexts) : "")
       : k === "lookupCount" ? (e.lookupCount || 0) : e[k];
     return [cols.map(c => c[1]).join(","), ...rows.map(e => cols.map(([k]) => cell(val(e, k))).join(","))].join("\r\n");
@@ -1212,7 +1342,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     const n = m ? new Date(+m[1], m[2]-1, +m[3], +(m[4]||0), +(m[5]||0)).getTime() : Date.parse(s);
     return isNaN(n) ? 0 : n;
   }
-  const COLS = { text:["英語の表現"], kind:["種類"], meaning:["意味"], pron:["発音"], example:["本の中の文"], exampleJa:["和訳"], book:["本","本のタイトル"], page:["ページ"], note:["メモ"], learned:["覚えた"], lookupCount:["再検索回数"], lastLookedUpAt:["最後に数えた再検索"], createdAt:["登録日時"], contexts:["別の文（データ）"] };
+  const COLS = { reviewedAt:["最後に見返した日時"], text:["英語の表現"], kind:["種類"], meaning:["意味"], pron:["発音"], example:["本の中の文"], exampleJa:["和訳"], book:["本","本のタイトル"], page:["ページ"], note:["メモ"], learned:["覚えた"], lookupCount:["再検索回数"], lastLookedUpAt:["最後に数えた再検索"], createdAt:["登録日時"], contexts:["別の文（データ）"] };
   async function importCSV(textData){
     const rows = parseCSV(textData);
     const head = (rows.shift() || []).map(x => x.trim());
@@ -1231,6 +1361,7 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
         pron: g("pron"), example: g("example"), exampleJa: g("exampleJa"), book: g("book"), page: g("page"), note: g("note"),
         learned: /^(はい|true|1|覚えた)$/i.test(g("learned")), createdAt: toMs(g("createdAt")) || now - i };
       const c = parseInt(g("lookupCount"), 10); if (c > 0) d.lookupCount = c;
+      const v = toMs(g("reviewedAt")); if (v) d.reviewedAt = v;
       const l = toMs(g("lastLookedUpAt")); if (l) d.lastLookedUpAt = l;
       try { const x = JSON.parse(g("contexts") || "[]"); if (Array.isArray(x) && x.length) d.contexts = x.filter(c => c && c.example); } catch {}
       list.push(d);
@@ -1268,37 +1399,96 @@ details.senses summary{cursor:pointer;padding:8px 0;font-size:.85rem;color:var(-
     });
   });
 
-  // ---------- review ----------
-  function startReview(){
-    const pool = entries.filter(e=>!e.learned);
-    deck = (pool.length ? pool : entries).map(e=>e.id).sort(()=>Math.random()-.5);
-    idx = 0; revealed = false;
+  // ---------- 見返す ----------
+  // 1回は5語まで。長く見ていない語から出し、終わりを必ず作る
+  function due(){
+    const t = e => e.reviewedAt || 0;
+    return entries.filter(e => !e.learned).sort((a, b) => t(a) - t(b) || (a.createdAt || 0) - (b.createdAt || 0));
   }
-  function renderCard(){
-    const card = $("#card"), acts = $("#review-actions"), prog = $("#progress");
-    if (!entries.length){ card.innerHTML = `<p class="empty">記録が増えたら、ここでカード形式で復習できます。</p>`; acts.innerHTML = ""; prog.textContent = ""; return; }
-    if (idx >= deck.length){
-      card.innerHTML = `<p style="font-weight:700;margin:0">ひと通り見終わりました</p><p class="sub">「覚えた」にしたものは次から出てきません。</p>`;
-      acts.innerHTML = `<button class="btn" id="again">もう一周する</button>`;
-      $("#again").onclick = () => { startReview(); renderCard(); };
-      prog.textContent = ""; return;
+  function seenToday(){ const d = new Date().toDateString(); return entries.filter(e => e.reviewedAt && new Date(e.reviewedAt).toDateString() === d).length; }
+  function startReview(){ ses = { ids: due().slice(0, SET).map(e => e.id), i: 0, open: false, log: [] }; }
+  function renderToday(){
+    const el = $("#today"), d = due(), n = Math.min(SET, d.length), seen = seenToday();
+    if (!n){ el.innerHTML = ""; return; }
+    el.innerHTML = seen
+      ? `<div class="today done"><p>今日は<b>${seen}語</b>見返しました。</p></div>`
+      : `<div class="today"><p><b>${n}語だけ見返す</b><span>${d.slice(0, n).map(e => esc(e.text)).join(", ")}</span></p><button type="button" class="btn soft" id="go-review">はじめる</button></div>`;
+    const b = $("#go-review"); if (b) b.onclick = () => setView("review");
+  }
+  // 文の中の、その語にあたる部分に線を引く
+  function markIn(ex, text){
+    const st = text.toLowerCase().split(" ").filter(w => !/^(a|an|the|of|to|in|on|one's|someone's)$/.test(w)).map(w => w.slice(0, Math.max(3, w.length - 2)));
+    return esc(ex).replace(/[A-Za-z][A-Za-z'’-]*/g, w => st.some(x => w.toLowerCase().startsWith(x)) ? `<mark>${w}</mark>` : w);
+  }
+  function renderCard(dir){
+    const card = $("#card"), acts = $("#review-actions"), prog = $("#progress"), steps = $("#steps");
+    if (!ses) startReview();
+    card.className = "card"; card.style.transform = ""; card.style.opacity = "";
+    if (!entries.length || !ses.ids.length){
+      steps.innerHTML = ""; prog.textContent = ""; acts.innerHTML = "";
+      card.classList.add("plain");
+      card.innerHTML = `<p class="big">${entries.length ? "見返す単語はありません" : "まだ記録がありません"}</p><p class="sub">${entries.length ? "全部「覚えた」になっています。もう一度調べた語は、ここに戻ってきます。" : "本で出会った単語を調べると、ここで見返せます。"}</p>`;
+      return;
     }
-    const e = entries.find(x=>x.id===deck[idx]);
-    if (!e){ idx++; return renderCard(); }
-    prog.textContent = `${idx+1} / ${deck.length}`;
-    card.innerHTML = `<span class="expr">${esc(e.text)}</span><span class="chip">${esc(e.kind)}</span>` +
-      (revealed ? `<div class="answer">${e.pron?`<div class="pron">${esc(e.pron)}</div>`:""}${meanHTML(e.meaning)}${e.example?`<p class="ex" style="text-align:left">${esc(e.example)}</p>`:""}${e.example && e.exampleJa ? `<p class="exja" style="text-align:left">${esc(e.exampleJa)}</p>` : ""}${ctxHTML(e)}${e.book?`<p class="meta" style="justify-content:center">${esc(e.book)}${e.page?` · p.${esc(e.page)}`:""}</p>`:""}</div>`
-                : `<p class="sub">意味を思い出してから、答えを見てください</p>`);
-    if (!revealed){
-      acts.innerHTML = `<button class="btn" id="reveal">答えを見る</button>`;
-      $("#reveal").onclick = () => { revealed = true; renderCard(); };
+    steps.innerHTML = ses.ids.map((_, k) => `<i class="${k < ses.i ? "on" : k === ses.i ? "now" : ""}"></i>`).join("");
+    if (ses.i >= ses.ids.length){
+      const rest = due().filter(e => !ses.ids.includes(e.id)).length;
+      prog.textContent = "";
+      card.classList.add("plain", "enter");
+      card.innerHTML = `<p class="big">${ses.ids.length}語、見返しました</p><ul class="sum">${ses.log.map(l => { const e = entries.find(x => x.id === l.id); return e ? `<li><span>${esc(e.text)}</span><em class="${l.got ? "ok" : ""}">${l.got ? "覚えた" : "まだ"}</em></li>` : ""; }).join("")}</ul><p class="sub">今日はここまでで大丈夫です。「まだ」の語は、また順番が来たら出てきます。</p>`;
+      acts.innerHTML = `<button class="btn ghost" id="fin">おわる</button>${rest ? `<button class="btn soft" id="again">あと${Math.min(SET, rest)}語見る</button>` : ""}`;
+      $("#fin").onclick = () => { ses = null; setView("lookup"); };
+      if (rest) $("#again").onclick = () => { startReview(); renderCard("next"); };
+      return;
+    }
+    const e = entries.find(x => x.id === ses.ids[ses.i]);
+    if (!e){ ses.ids.splice(ses.i, 1); return renderCard(); }
+    prog.innerHTML = `<span>${ses.i + 1} / ${ses.ids.length}</span>${ses.log.length ? `<button type="button" class="linkbtn" id="back">ひとつ戻す</button>` : ""}`;
+    if ($("#back")) $("#back").onclick = undo;
+    if (dir) card.classList.add("enter");
+    card.innerHTML = `<div class="front"><span class="expr">${esc(e.text)}</span>
+        ${e.example ? `<p class="ex">${markIn(e.example, e.text)}</p>` : ""}
+        ${e.book ? `<p class="from">${esc(e.book)}${e.page ? `　p.${esc(e.page)}` : ""}</p>` : ""}</div>
+      <div class="disc"${ses.open ? "" : " inert"}><div class="back">${speakHTML(e)}${meanHTML(e.meaning)}${e.exampleJa ? `<p class="exja">${esc(e.exampleJa)}</p>` : ""}${ctxHTML(e)}</div></div>`;
+    card.classList.toggle("open", ses.open);
+    buttons();
+  }
+  function buttons(){
+    const acts = $("#review-actions");
+    if (!ses.open){
+      acts.innerHTML = `<button class="btn" id="reveal">意味を見る</button>`;
+      $("#reveal").onclick = reveal;
     } else {
-      acts.innerHTML = `${canSpeak?`<button class="btn ghost" id="say">発音を聞く</button>`:""}<button class="btn ghost" id="next">まだ不安</button>${canWrite?`<button class="btn" id="got">覚えた</button>`:""}`;
-      if (canSpeak) $("#say").onclick = () => speak(e.text);
-      $("#next").onclick = () => { idx++; revealed = false; renderCard(); };
-      if (canWrite) $("#got").onclick = async () => { try { await store.update(e.id, {learned:true}); } catch {} idx++; revealed = false; renderCard(); };
+      acts.innerHTML = `<button class="btn ghost" id="next">まだ</button><button class="btn" id="got">覚えた</button>`;
+      $("#next").onclick = () => answer(false); $("#got").onclick = () => answer(true);
     }
   }
+  function reveal(){ if (!ses || ses.open || ses.i >= ses.ids.length) return; ses.open = true; const c = $("#card"); c.classList.add("open"); c.querySelector(".disc").inert = false; buttons(); }
+  let busy = false;
+  async function answer(got){
+    if (busy || !ses?.open) return; busy = true;
+    const id = ses.ids[ses.i], e = entries.find(x => x.id === id), card = $("#card");
+    card.style.transform = `translateX(${got ? 48 : -48}px)`; card.style.opacity = "0";
+    if (!matchMedia("(prefers-reduced-motion:reduce)").matches) await new Promise(r => setTimeout(r, 160));
+    ses.log.push({ id, got, prev: { learned: !!e.learned, reviewedAt: e.reviewedAt || 0 } }); ses.i++; ses.open = false; const now = ses;
+    try { await store.update(id, { learned: got, reviewedAt: Date.now() }); } catch { showStatus("変更を保存できませんでした。"); }
+    busy = false; if (ses === now) renderCard("next");
+  }
+  async function undo(){
+    const l = ses.log.pop(); if (!l) return; ses.i--; ses.open = false;
+    try { await store.update(l.id, l.prev); } catch {} renderCard("next");
+  }
+  // カードを横に払っても答えられる（意味を見たあとだけ）
+  (() => {
+    const c = $("#card"); let p = null, moved = false;
+    c.addEventListener("click", ev => { if (moved) return; if (!ev.target.closest("button,a")) reveal(); else if (ev.target.closest('[data-act="speak"]')) speak(entries.find(x => x.id === ses.ids[ses.i])?.text || ""); });
+    c.addEventListener("pointerdown", ev => { moved = false; if (ses?.open) p = { x: ev.clientX, y: ev.clientY, dx: 0, on: false }; });
+    addEventListener("pointermove", ev => { if (!p) return; const dx = ev.clientX - p.x, dy = ev.clientY - p.y; if (!p.on){ if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return; p.on = moved = true; c.classList.add("drag"); } p.dx = dx; c.style.transform = `translateX(${dx}px)`; });
+    const end = ev => { if (!p) return; const q = p; p = null; c.classList.remove("drag"); if (q.on && ev.type === "pointerup" && Math.abs(q.dx) > 80) answer(q.dx > 0); else c.style.transform = ""; };
+    addEventListener("pointerup", end); addEventListener("pointercancel", end);
+    document.addEventListener("keydown", ev => { if (view !== "review" || !$("#dlg").hidden || /^(INPUT|TEXTAREA|BUTTON|SELECT)$/.test(ev.target.tagName) && ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      if (ev.key === " "){ ev.preventDefault(); reveal(); } else if (ev.key === "ArrowRight") answer(true); else if (ev.key === "ArrowLeft") answer(false); });
+  })();
 })();
 </script>
 </body>
